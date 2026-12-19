@@ -70,6 +70,54 @@ import vintagePostageFrameNew from './postcards/vintage/postage-frame-new.svg';
 import vintageBgPaper from './postcards/vintage/bg-paper.png';
 import vintageInnerFrame from './postcards/vintage/inner-frame.svg';
 
+
+// ---- Christmas edition
+import xmasModernFrontFrame from './postcards/xmas-modern/front-frame.svg';
+import xmasPostmarkBlack from './postcards/xmas-site/postmark-santa-black.png';
+import xmasPostmarkWhite from './postcards/xmas-site/postmark-santa-white.png';
+import xmasOldBg1 from './postcards/xmas-old/background-1.jpg';
+import xmasOldBg2 from './postcards/xmas-old/background-2.jpg';
+import xmasOldBg3 from './postcards/xmas-old/background-3.jpg';
+import xmasOldPostage1 from './postcards/xmas-old/postage-art-1.png';
+import xmasOldPostage2 from './postcards/xmas-old/postage-art-2.png';
+import xmasOldPostage3 from './postcards/xmas-old/postage-art-3.png';
+import xmasOldStickerGingerbread from './postcards/xmas-old/sticker-gingerbread.png';
+import xmasOldStickerCandycane from './postcards/xmas-old/sticker-candycane.png';
+import xmasOldStickerStocking from './postcards/xmas-old/sticker-stocking.png';
+import xmasOldStickerChampagne from './postcards/xmas-old/sticker-champagne.png';
+import xmasOldStickerMitten from './postcards/xmas-old/sticker-mitten.png';
+import xmasOldStickerCandle from './postcards/xmas-old/sticker-candle.png';
+import xmasModernBg1 from './postcards/xmas-modern/background-1.jpg';
+import xmasModernBg2 from './postcards/xmas-modern/background-2.jpg';
+import xmasModernBg3 from './postcards/xmas-modern/background-3.jpg';
+import xmasModernPostage1 from './postcards/xmas-modern/postage-art-1.png';
+import xmasModernPostage2 from './postcards/xmas-modern/postage-art-2.png';
+import xmasModernPostage3 from './postcards/xmas-modern/postage-art-3.png';
+import xmasModernStickerGingerbread from './postcards/xmas-modern/sticker-gingerbread.png';
+import xmasModernStickerCandycane from './postcards/xmas-modern/sticker-candycane.png';
+import xmasModernStickerStocking from './postcards/xmas-modern/sticker-stocking.png';
+import xmasModernStickerChampagne from './postcards/xmas-modern/sticker-champagne.png';
+import xmasModernStickerMitten from './postcards/xmas-modern/sticker-mitten.png';
+import xmasModernStickerCandle from './postcards/xmas-modern/sticker-candle.png';
+import xmasGouacheBg1 from './postcards/xmas-gouache/background-1.jpg';
+import xmasGouacheBg2 from './postcards/xmas-gouache/background-2.jpg';
+import xmasGouacheBg3 from './postcards/xmas-gouache/background-3.jpg';
+import xmasGouachePostage1 from './postcards/xmas-gouache/postage-art-1.png';
+import xmasGouachePostage2 from './postcards/xmas-gouache/postage-art-2.png';
+import xmasGouachePostage3 from './postcards/xmas-gouache/postage-art-3.png';
+import xmasGouacheStickerGingerbread from './postcards/xmas-gouache/sticker-gingerbread.png';
+import xmasGouacheStickerCandycane from './postcards/xmas-gouache/sticker-candycane.png';
+import xmasGouacheStickerStocking from './postcards/xmas-gouache/sticker-stocking.png';
+import xmasGouacheStickerChampagne from './postcards/xmas-gouache/sticker-champagne.png';
+import xmasGouacheStickerMitten from './postcards/xmas-gouache/sticker-mitten.png';
+import xmasGouacheStickerCandle from './postcards/xmas-gouache/sticker-candle.png';
+
+const XMAS_STICKER_LABELS = ["Gingerbread", "Candy cane", "Stocking", "Champagne", "Mitten", "Candle"];
+
+function xmasStickerOptions(urls){
+  return urls.map((src, index)=>({ src, label: XMAS_STICKER_LABELS[index] }));
+}
+
 const STICKER_LABELS = [
   'Croissant',
   'Drink',
@@ -94,16 +142,26 @@ export const CARD_ASSETS = {
     modern: [createPostage1, createPostage2, createPostage3],
     retro70: [retroPostage1, retroPostage2, retroPostage3],
     vintage: [vintagePostage1, vintagePostage2, vintagePostage3],
+    'xmas-old': [xmasOldPostage1, xmasOldPostage2, xmasOldPostage3],
+    'xmas-modern': [xmasModernPostage1, xmasModernPostage2, xmasModernPostage3],
+    'xmas-gouache': [xmasGouachePostage1, xmasGouachePostage2, xmasGouachePostage3],
   },
   frontStamps: {
     modern: [createStamp1, createStamp2],
     retro70: [retroStampFront, createStamp2],
     vintage: [vintageStampFront, createStamp2],
+    'xmas-old': [xmasPostmarkBlack, xmasPostmarkWhite],
+    // dark card: the white postmark comes first so the default/ghost one is visible
+    'xmas-modern': [xmasPostmarkWhite, xmasPostmarkBlack],
+    'xmas-gouache': [xmasPostmarkBlack, xmasPostmarkWhite],
   },
   backStamps: {
     modern: [createStampBack1, createStampBack2],
     retro70: [retroStampBack, createStampBack2],
     vintage: [vintageStampBack, createStampBack2],
+    'xmas-old': [xmasPostmarkBlack, xmasPostmarkWhite],
+    'xmas-modern': [xmasPostmarkWhite, xmasPostmarkBlack],
+    'xmas-gouache': [xmasPostmarkWhite, xmasPostmarkBlack],
   },
   ghostStampFront: createStampPreview,
   ghostStampBack: createStampBackGhost,
@@ -112,6 +170,9 @@ export const CARD_ASSETS = {
     modern: modernPostageFrame,
     retro70: retroPostageFrame,
     vintage: vintagePostageFrame,
+    'xmas-old': retroPostageFrame,
+    'xmas-modern': modernPostageFrame,
+    'xmas-gouache': modernPostageFrame,
   },
   stickers: {
     modern: stickerOptions([
@@ -144,6 +205,36 @@ export const CARD_ASSETS = {
       vintageStickerSea,
       vintageStickerMountains,
     ]),
+    'xmas-old': xmasStickerOptions([
+      xmasOldStickerGingerbread,
+      xmasOldStickerCandycane,
+      xmasOldStickerStocking,
+      xmasOldStickerChampagne,
+      xmasOldStickerMitten,
+      xmasOldStickerCandle,
+    ]),
+    'xmas-modern': xmasStickerOptions([
+      xmasModernStickerGingerbread,
+      xmasModernStickerCandycane,
+      xmasModernStickerStocking,
+      xmasModernStickerChampagne,
+      xmasModernStickerMitten,
+      xmasModernStickerCandle,
+    ]),
+    'xmas-gouache': xmasStickerOptions([
+      xmasGouacheStickerGingerbread,
+      xmasGouacheStickerCandycane,
+      xmasGouacheStickerStocking,
+      xmasGouacheStickerChampagne,
+      xmasGouacheStickerMitten,
+      xmasGouacheStickerCandle,
+    ]),
+  },
+  /** Ready-made front images for the Christmas styles (no photo upload there). */
+  backgrounds: {
+    'xmas-old': [xmasOldBg1, xmasOldBg2, xmasOldBg3],
+    'xmas-modern': [xmasModernBg1, xmasModernBg2, xmasModernBg3],
+    'xmas-gouache': [xmasGouacheBg1, xmasGouacheBg2, xmasGouacheBg3],
   },
   style: {
     modern: {
@@ -168,6 +259,27 @@ export const CARD_ASSETS = {
       postageFrame: vintagePostageFrameNew,
       bgPaper: vintageBgPaper,
       innerFrame: vintageInnerFrame,
+    },
+    'xmas-old': {
+      frontFrame: retroFrontFrame,
+      frontFrameEmpty: retroFrontFrame,
+      backFrame: retroBackFrame,
+      uploadIcon: modernUploadIcon,
+      postageFrame: retroPostageFrame,
+    },
+    'xmas-modern': {
+      frontFrame: xmasModernFrontFrame,
+      frontFrameEmpty: xmasModernFrontFrame,
+      backFrame: modernBackFrame,
+      uploadIcon: modernUploadIcon,
+      postageFrame: modernPostageFrame,
+    },
+    'xmas-gouache': {
+      frontFrame: modernFrontFrame,
+      frontFrameEmpty: modernFrontFrameEmpty,
+      backFrame: modernBackFrame,
+      uploadIcon: modernUploadIcon,
+      postageFrame: modernPostageFrame,
     },
   },
 };

@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="assets/frame-background.css">
 <link rel="stylesheet" href="assets/welcome.css">
 <link rel="stylesheet" href="assets/mobile-responsive.css">
+<link rel="stylesheet" href="assets/welcome-xmas.css">
 <script src="assets/frame-background.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JR4TTMNF9M"></script>
 <script>
@@ -32,9 +33,19 @@
   </svg>
 </div>
 
-<div class="welcome-page frame-page" id="welcomePage" data-style="modern">
+<div class="welcome-cat" id="welcomeCat" aria-hidden="true"></div>
+<div class="welcome-tree" id="welcomeTree" aria-hidden="true">
+  <img src="assets/welcome/shared/xmas-tree.png" alt="" draggable="false">
+</div>
+
+<div class="welcome-page frame-page" id="welcomePage" data-style="modern" data-edition="regular">
   <div class="welcome-stage-wrap" id="welcomeStageWrap">
   <div class="welcome-stage" id="welcomeStage">
+
+    <div class="welcome-edition" role="group" aria-label="Edition">
+      <button type="button" class="welcome-edition-btn is-active" data-edition="regular" aria-pressed="true">Regular Edition</button>
+      <button type="button" class="welcome-edition-btn" data-edition="xmas" aria-pressed="false">Christmas Edition</button>
+    </div>
 
     <img class="welcome-logo" src="assets/welcome/shared/logo.png" alt="Postcard Maker">
 
@@ -70,6 +81,9 @@
       <button type="button" class="welcome-style is-active" data-style="modern">modern (20s)</button>
       <button type="button" class="welcome-style" data-style="retro">retro(70s)</button>
       <button type="button" class="welcome-style" data-style="vintage">vintage (30)</button>
+      <button type="button" class="welcome-style welcome-style--xmas" data-style="xmas-old">old</button>
+      <button type="button" class="welcome-style welcome-style--xmas" data-style="xmas-modern">modern</button>
+      <button type="button" class="welcome-style welcome-style--xmas" data-style="xmas-gouache">gouache</button>
     </nav>
 
   </div>
@@ -99,7 +113,31 @@ const STYLES = {
     create: 'postcard-create.html?style=vintage',
     label: 'Vintage postcard preview',
   },
+  'xmas-old': {
+    envelope: 'assets/welcome/modern/envelope.png',
+    front: 'assets/welcome/xmas-old/front.png',
+    back: 'assets/welcome/xmas-old/back.png',
+    create: 'postcard-create.html?edition=xmas&style=xmas-old',
+    label: 'Christmas Old postcard preview',
+  },
+  'xmas-modern': {
+    envelope: 'assets/welcome/modern/envelope.png',
+    front: 'assets/welcome/xmas-modern/front.png',
+    back: 'assets/welcome/xmas-modern/back.png',
+    create: 'postcard-create.html?edition=xmas&style=xmas-modern',
+    label: 'Christmas Modern postcard preview',
+  },
+  'xmas-gouache': {
+    envelope: 'assets/welcome/modern/envelope.png',
+    front: 'assets/welcome/xmas-gouache/front.png',
+    back: 'assets/welcome/xmas-gouache/back.png',
+    create: 'postcard-create.html?edition=xmas&style=xmas-gouache',
+    label: 'Christmas Gouache postcard preview',
+  },
 };
+
+const EDITION_OF = (style) => (String(style).indexOf('xmas-') === 0 ? 'xmas' : 'regular');
+const lastStyleByEdition = { regular: 'modern', xmas: 'xmas-old' };
 
 const welcomePage = document.getElementById('welcomePage');
 const welcomeStageWrap = document.getElementById('welcomeStageWrap');
@@ -240,11 +278,254 @@ styleButtons.forEach(btn=>{
   btn.addEventListener('click', ()=> setStyle(btn.dataset.style));
 });
 
-const initial = new URLSearchParams(location.search).get('style');
-if(initial && STYLES[initial === 'retro70' ? 'retro' : initial]){
-  const key = initial === 'retro70' ? 'retro' : initial;
+/* Christmas tree (home page, Christmas edition): the yellow garland lights twinkle, each at its own pace */
+(function(){
+  const tree = document.getElementById('welcomeTree');
+  if(!tree) return;
+  // light positions in % of the tree picture
+  const LIGHTS = [[44.3,19.2],[46.9,21.3],[50.1,22.9],[53.7,24.0],[57.4,24.2],[59.3,26.4],[56.4,28.4],[53.0,30.3],[49.4,31.9],[45.4,33.1],[41.2,33.9],[37.3,34.1],[35.2,36.5],[37.6,38.4],[40.7,40.0],[44.1,41.4],[47.5,42.6],[51.3,43.6],[55.4,44.4],[59.3,44.9],[63.9,44.8],[67.1,46.0],[64.0,48.3],[61.1,50.1],[57.5,51.6],[54.5,53.0],[50.6,54.2],[46.6,55.3],[42.4,56.1],[27.7,56.4],[38.2,56.7],[33.7,56.9],[30.8,59.2],[34.4,61.4],[38.2,63.0],[42.2,64.4],[46.5,65.6],[76.5,65.8],[50.9,66.5],[71.3,67.0],[55.1,67.2],[58.4,67.4],[62.7,67.7],[66.8,67.6],[73.7,69.2],[70.5,71.8],[66.9,74.0],[63.2,75.9],[59.3,77.4],[18.2,78.8],[55.2,78.8],[50.7,79.9],[22.3,80.4],[46.6,80.7],[27.0,81.2],[42.0,81.2],[37.3,81.5],[32.4,81.7]];
+  LIGHTS.forEach(([x, y], i)=>{
+    const dot = document.createElement('span');
+    dot.className = 'welcome-tree-light';
+    dot.style.left = x + '%';
+    dot.style.top = y + '%';
+    dot.dataset.odd = String(i % 2);              // every other light along the garland
+    tree.appendChild(dot);
+  });
+
+  // Every other light glows, the rest dim; the two halves swap on a steady tick, like a clock.
+  const dots = Array.from(tree.querySelectorAll('.welcome-tree-light'));
+  let litOdd = 0;
+  function swap(){
+    litOdd = 1 - litOdd;
+    dots.forEach((d)=> d.classList.toggle('is-lit', Number(d.dataset.odd) === litOdd));
+  }
+  swap();
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches) window.setInterval(swap, 500);
+  else dots.forEach((d)=> d.classList.add('is-lit'));
+
+  // The tree stands on the same floor as the cat: bottom edge of the frame, just right of the Patreon link.
+  // On phones it sits beside the heading instead.
+  const heading = document.querySelector('.welcome-heading');
+  function place(){
+    const mobile = window.matchMedia('(max-width:900px)').matches;
+    const stage = welcomeStage.getBoundingClientRect();
+    if(mobile){
+      const h = heading.getBoundingClientRect();
+      tree.style.width = '124px';
+      tree.style.left = Math.round(Math.min(window.innerWidth, stage.right) - 128) + 'px';
+      tree.style.top = Math.round(h.top - 8) + 'px';
+      tree.style.bottom = 'auto';
+      return;
+    }
+    const scale = stage.width / DESIGN_W || 1;
+    // bottom-left corner of the frame, in the empty margin to the left of the text column
+    tree.style.width = Math.round(253 * scale) + 'px';
+    tree.style.left = (frameBg.getInset() + Math.round(26 * scale)) + 'px';
+    tree.style.top = 'auto';
+    // trunk stands right on the bottom edge of the frame
+    tree.style.bottom = (frameBg.getInset() - 6) + 'px';
+  }
+  window.welcomeTreePlace = place;
+  ['resize', 'orientationchange', 'load'].forEach((ev)=> window.addEventListener(ev, ()=> requestAnimationFrame(place)));
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+})();
+
+/* Regular / Christmas edition */
+const editionButtons = document.querySelectorAll('.welcome-edition-btn');
+
+/* Christmas cat: lives only on this page, only in the Christmas edition.
+   Walks along the bottom of the frame (on phones: along the top of the button), sits, plays, hunts, jumps, naps. */
+const welcomeCat = (function(){
+  const el = document.getElementById('welcomeCat');
+  const SRC = (name)=> 'assets/welcome/shared/xmas-cat/' + name + '.png';
+  /* Walking is a 24-frame loop cut from a video of this cat (one stride per loop),
+     packed into one strip; a planted paw travels 379 sprite-px per second, so the cat moves at that pace. */
+  const WALK_FRAMES = 24, WALK_FPS = 24, WALK_PX_PER_S = 379;
+  const POSES = ['hunt', 'jump', 'sleep'];
+  const frames = {};
+  let shown = null;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let running = false, raf = 0, last = 0, preloaded = false;
+  let x = 0, dir = -1, state = 'walk', until = 0, targetX = 0, phase = 0, jumpFrom = 0, jumpTo = 0, jumpStart = 0;
+
+  function isMobile(){ return window.matchMedia('(max-width:900px)').matches; }
+  function width(){ return isMobile() ? 150 : 322; }
+  function bounds(){
+    const pad = isMobile() ? -28 : frameBg.getInset() + 8;
+    return { min: pad, max: Math.max(pad, window.innerWidth - width() - pad) };
+  }
+  function floor(){
+    if(isMobile()){
+      const r = welcomeCta.getBoundingClientRect();
+      return Math.max(0, window.innerHeight - r.top - 2);
+    }
+    return frameBg.getInset() + 14;
+  }
+  // every pose is its own stacked <img>; switching just toggles which one is visible (no reload, no flash)
+  function setPose(name){
+    if(shown === name || !frames[name]) return;
+    if(shown) frames[shown].classList.remove('is-shown');
+    frames[name].classList.add('is-shown');
+    shown = name;
+    el.dataset.pose = name;
+  }
+  let walkEl = null;
+  function walkFrame(n){
+    if(walkEl) walkEl.style.backgroundPosition = (n * 100 / (WALK_FRAMES - 1)).toFixed(4) + '% 0';
+  }
+
+  function pickTarget(){
+    const b = bounds();
+    const span = b.max - b.min;
+    if(isMobile()){
+      // phones: the style names sit in the middle above the button, so the cat only stops in the corners
+      targetX = x < (b.min + b.max) / 2 ? b.max : b.min;
+      dir = targetX < x ? -1 : 1;
+      return;
+    }
+    let t = b.min + Math.random() * span;
+    if(Math.abs(t - x) < span * 0.25) t = x < (b.min + b.max) / 2 ? b.max - Math.random() * span * 0.2 : b.min + Math.random() * span * 0.2;
+    targetX = t;
+    dir = targetX < x ? -1 : 1;
+  }
+  function startWalk(now){
+    state = 'walk';
+    setPose('walk');
+    pickTarget();
+  }
+  function rest(now){
+    const r = Math.random();
+    // he only stalks-and-pounces or naps between walks
+    if(r < 0.35){ state = 'sleep'; until = now + 5000 + Math.random() * 4000; setPose('sleep'); }
+    else { state = 'hunt'; until = now + 1300 + Math.random() * 900; setPose('hunt'); pickTarget(); }
+  }
+  function render(lift, tilt){
+    el.style.width = width() + 'px';
+    el.style.bottom = floor() + 'px';
+    // sprites face left; mirror when walking right
+    el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (-lift).toFixed(1) + 'px,0) rotate(' + tilt.toFixed(2) + 'deg) scaleX(' + (dir < 0 ? 1 : -1) + ')';
+  }
+  function tick(now){
+    if(!running) return;
+    const dt = Math.min(64, now - (last || now)) / 1000;
+    last = now;
+    const b = bounds();
+    x = Math.min(b.max, Math.max(b.min, x));
+    let lift = 0, tilt = 0;
+    if(state === 'walk'){
+      const speed = WALK_PX_PER_S * width() / 1500;   // paws do not slide
+      x += dir * speed * dt;
+      // one full step moves the cat by exactly the distance a paw travels on the ground, so paws do not slide
+      phase = (phase + dt * WALK_FPS) % WALK_FRAMES;
+      walkFrame(Math.floor(phase));
+      if((dir < 0 && x <= targetX) || (dir > 0 && x >= targetX)){ x = targetX; rest(now); }
+    } else if(state === 'hunt'){
+      tilt = Math.sin(now / 60) * 0.6;            // little wiggle before the pounce
+      if(now >= until){
+        state = 'jump'; setPose('jump');
+        jumpFrom = x;
+        const reach = (isMobile() ? 88 : 220) * dir;
+        jumpTo = Math.min(b.max, Math.max(b.min, x + reach));
+        jumpStart = now;
+      }
+    } else if(state === 'jump'){
+      const p = Math.min(1, (now - jumpStart) / 620);
+      x = jumpFrom + (jumpTo - jumpFrom) * p;
+      lift = Math.sin(p * Math.PI) * (isMobile() ? 20 : 34);
+      if(p >= 1) startWalk(now);
+    } else if(state === 'sleep'){
+      lift = Math.sin(now / 900) * 1.2;           // breathing
+      if(now >= until) startWalk(now);
+    } else if(now >= until){
+      startWalk(now);
+    }
+    render(lift, tilt);
+    raf = requestAnimationFrame(tick);
+  }
+  function start(){
+    if(running) return;
+    if(!preloaded){
+      POSES.forEach((name)=>{
+        const i = document.createElement('img');
+        i.alt = '';
+        i.draggable = false;
+        i.src = SRC(name);
+        el.appendChild(i);
+        frames[name] = i;
+      });
+      // the walk: one element showing one frame of the strip at a time
+      walkEl = document.createElement('div');
+      walkEl.className = 'cat-walk';
+      walkEl.style.backgroundImage = 'url(' + SRC('walk-strip').replace('.png', '.webp') + ')';
+      el.appendChild(walkEl);
+      frames.walk = walkEl;
+      walkFrame(0);
+      preloaded = true;
+    }
+    running = true;
+    el.classList.add('is-on');
+    const b = bounds();
+    x = b.max; dir = -1; last = 0;
+    if(reduced){
+      x = b.min + (b.max - b.min) * 0.5;
+      setPose('sleep');
+      render(0, 0);
+      return;
+    }
+    startWalk(performance.now());
+    raf = requestAnimationFrame(tick);
+  }
+  function stop(){
+    running = false;
+    cancelAnimationFrame(raf);
+    el.classList.remove('is-on');
+  }
+  document.addEventListener('visibilitychange', ()=>{
+    if(!running || reduced) return;
+    cancelAnimationFrame(raf);
+    if(!document.hidden){ last = 0; raf = requestAnimationFrame(tick); }
+  });
+  window.addEventListener('resize', ()=>{ if(running && reduced) render(0, 0); });
+  return { start, stop };
+})();
+
+function syncEdition(style){
+  const edition = EDITION_OF(style);
+  if(edition === 'xmas') welcomeCat.start(); else welcomeCat.stop();
+  document.getElementById('welcomeTree').classList.toggle('is-on', edition === 'xmas');
+  if(window.welcomeTreePlace) requestAnimationFrame(window.welcomeTreePlace);
+  lastStyleByEdition[edition] = style;
+  welcomePage.dataset.edition = edition;
+  editionButtons.forEach(btn=>{
+    const on = btn.dataset.edition === edition;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+}
+
+function setEdition(edition){
+  if(switching || !lastStyleByEdition[edition] || edition === EDITION_OF(currentStyle)) return;
+  const style = lastStyleByEdition[edition];
+  syncEdition(style);
+  setStyle(style);
+}
+
+editionButtons.forEach(btn=>{
+  btn.addEventListener('click', ()=> setEdition(btn.dataset.edition));
+});
+styleButtons.forEach(btn=>{
+  btn.addEventListener('click', ()=> syncEdition(btn.dataset.style));
+});
+
+const params = new URLSearchParams(location.search);
+let initial = params.get('style');
+if(initial === 'retro70') initial = 'retro';
+if(!STYLES[initial]) initial = params.get('edition') === 'xmas' ? lastStyleByEdition.xmas : null;
+if(initial){
   currentStyle = '';
-  setStyle(key);
+  syncEdition(initial);
+  setStyle(initial);
 }
 
 FrameBackground.applyTheme(welcomePage, currentStyle);
@@ -265,5 +546,6 @@ if(document.fonts && document.fonts.ready){
   document.fonts.ready.then(scheduleFit);
 }
 </script>
+<script type="module" src="assets/welcome-garland.js"></script>
 </body>
 </html>

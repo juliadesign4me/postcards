@@ -5,6 +5,9 @@ import iconArrow from './postcards/create/icon-arrow.svg';
 import styleModern from './postcards/create/style-modern.png';
 import styleRetro from './postcards/create/style-retro.png';
 import styleVintage from './postcards/create/style-vintage.png';
+import styleXmasOld from './postcards/create/style-xmas-old.png';
+import styleXmasModern from './postcards/create/style-xmas-modern.png';
+import styleXmasGouache from './postcards/create/style-xmas-gouache.png';
 import bgDeco from './postcards/create/bg-deco.svg';
 
 export const CREATE_PAGE_ASSETS = {
@@ -15,6 +18,9 @@ export const CREATE_PAGE_ASSETS = {
   styleModern,
   styleRetro,
   styleVintage,
+  styleXmasOld,
+  styleXmasModern,
+  styleXmasGouache,
   bgDeco,
 };
 

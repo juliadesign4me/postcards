@@ -1,0 +1,89 @@
+/* Christmas edition cards (xmas-old, xmas-modern, xmas-gouache).
+   They reuse the modern card layout; only the title treatment differs.
+   Font, size and line height are set inline by postcard-card.js so that the
+   DOM preview and the canvas export stay in sync. */
+.postcard-card .pc-xmas-title,
+.postcard-card .pc-xmas-title .pc-title-line1,
+.postcard-card .pc-xmas-title .pc-title-line2{
+  text-decoration:none;
+  letter-spacing:0;
+}
+.postcard-card .pc-xmas-title .pc-title-line1,
+.postcard-card .pc-xmas-title .pc-title-line2{
+  font:inherit;
+  color:inherit;
+}
+.postcard-card .pc-xmas-word{
+  white-space:nowrap;
+}
+/* Decorative script initial of the Gouache style: taller than the line, so it
+   must not push the line box open. */
+.postcard-card .pc-xmas-initial{
+  position:relative;
+  display:inline-block;
+  line-height:0;
+  font-weight:400;
+  font-stretch:normal;
+}
+.postcard-card--xmas-modern.postcard-card--front .pc-photo{
+  background:#0c0c0c;
+}
+
+/* Old: the picture is aged paper, so it sits square inside the cream stamp frame. */
+.postcard-card.postcard-card--modern.postcard-card--xmas-old.postcard-card--front .pc-photo{
+  border-radius:3px;
+}
+
+/* One-line caption (Modern): centred across the picture. */
+.postcard-card.postcard-card--modern.postcard-card--front .pc-front-title.pc-xmas-title--single{
+  left:32px;
+  width:762px;
+  text-align:center;
+  white-space:nowrap;
+}
+
+/* Old: light toothed card like the regular Retro style, back side included. */
+.postcard-card.postcard-card--modern.postcard-card--xmas-old.postcard-card--back .pc-back-inner{
+  border-color:rgba(0,0,0,0.16);
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-back-divider{
+  background:rgba(0,0,0,0.16);
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-sticker-slot--empty{
+  border-color:rgba(0,0,0,0.16);
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-field label{
+  color:#282828;
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-field .pc-handwriting{
+  color:#141ea9;
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-field .pc-line,
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-message-lines .pc-line{
+  background:rgba(0,0,0,0.16);
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-message-text{
+  color:#141ea9;
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-postage-slot{
+  left:652px;
+  top:30px;
+  width:80px;
+  height:112px;
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-postage-art{
+  left:10.53%;
+  top:7.14%;
+  width:80%;
+  height:87.5%;
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-postage-inner{
+  left:10.53%;
+  top:7.14%;
+  width:80%;
+  height:87.5%;
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-stamp-slot--front img,
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-stamp-slot--back img{
+  object-fit:contain;
+}
