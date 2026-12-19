@@ -1,0 +1,119 @@
+/* Create page — Christmas edition controls */
+.create-style-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.create-edition{
+  display:inline-flex;
+  padding:3px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:#fff;
+  flex-shrink:0;
+}
+.create-edition-btn{
+  padding:5px 12px;
+  border:none;
+  border-radius:999px;
+  background:transparent;
+  font-family:Inter,system-ui,sans-serif;
+  font-size:13px;
+  font-weight:500;
+  line-height:18px;
+  color:var(--ink);
+  cursor:pointer;
+  transition:background .2s ease,color .2s ease;
+}
+.create-edition-btn.is-active{
+  background:var(--ink);
+  color:#fff;
+}
+
+/* Only the style cards of the active edition are shown. */
+.create-page[data-edition="regular"] .create-style-card--xmas,
+.create-page[data-edition="xmas"] .create-style-card:not(.create-style-card--xmas){
+  display:none;
+}
+.create-page:not([data-edition="xmas"]) .create-color--xmas{
+  display:none;
+}
+
+.create-pictures{
+  display:flex;
+  gap:10px;
+}
+.create-picture{
+  width:112px;
+  height:75px;
+  padding:0;
+  border:2px solid transparent;
+  border-radius:8px;
+  background:#0c0c0c;
+  overflow:hidden;
+  cursor:pointer;
+  opacity:.6;
+  flex-shrink:0;
+  transition:border-color .2s ease,opacity .2s ease;
+}
+.create-picture img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.create-picture.is-active{
+  border-color:var(--ink);
+  opacity:1;
+}
+.create-field--picture.is-pulse .create-picture{
+  animation:createPicturePulse .7s ease;
+}
+@keyframes createPicturePulse{
+  0%,100%{transform:none;}
+  40%{transform:translateY(-4px);}
+}
+
+.create-fonts{
+  display:flex;
+  gap:8px;
+}
+.create-font{
+  min-width:78px;
+  height:38px;
+  padding:0 12px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:#fff;
+  font-size:20px;
+  line-height:1;
+  color:var(--ink);
+  cursor:pointer;
+}
+.create-font.is-active{
+  border:2px solid var(--ink);
+}
+.create-color--xmas{
+  background:#76181a;
+}
+
+/* Desktop: the front panel is absolutely laid out, so the Christmas edition
+   shifts the fields down to make room for the picture row. */
+@media (min-width:901px){
+  .create-panel .create-field--picture{top:386px;}
+  .create-page[data-edition="xmas"] .create-field--title{top:508px;}
+  .create-page[data-edition="xmas"] .create-field--color{top:632px;width:250px;}
+  .create-panel .create-field--font{top:632px;left:262px;width:146px;}
+  .create-page[data-edition="xmas"] .create-field--stamp{top:734px;}
+  .create-page[data-edition="xmas"] .create-next{top:868px;}
+}
+
+/* Six swatches + the font choice share one row in the Christmas edition. */
+.create-page[data-edition="xmas"] .create-colors{gap:6px;}
+.create-font{min-width:64px;padding:0 8px;font-size:18px;}
+.create-style-head .create-label{white-space:nowrap;}
+@media (max-width:900px){
+  .create-style-head{align-items:center;}
+  .create-edition-btn{padding:4px 9px;font-size:12px;}
+}

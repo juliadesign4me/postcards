@@ -6,7 +6,9 @@
 <title>Create Postcard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch&family=Great+Vibes&family=Homemade+Apple&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Rye&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch&family=Great+Vibes&family=Homemade+Apple&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Rye&family=Oleo+Script+Swash+Caps:wght@700&family=Over+the+Rainbow&family=Fredericka+the+Great&family=Noto+Serif+Display:wdth,wght@62.5,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/postcard-card-xmas.css">
+<link rel="stylesheet" href="assets/create-xmas.css">
 <link rel="stylesheet" href="assets/page-theme.css">
 <link rel="stylesheet" href="assets/mobile-responsive.css">
 <script src="assets/page-theme.js"></script>
@@ -1435,7 +1437,13 @@ body{
     <!-- Left: front controls -->
     <aside class="create-panel create-panel-front">
       <div class="create-field create-field--style">
-        <p class="create-label">Choose style of card:</p>
+        <div class="create-style-head">
+          <p class="create-label">Choose style of card:</p>
+          <div class="create-edition" role="radiogroup" aria-label="Edition">
+            <button type="button" class="create-edition-btn is-active" data-edition="regular" role="radio" aria-checked="true">Regular</button>
+            <button type="button" class="create-edition-btn" data-edition="xmas" role="radio" aria-checked="false">Christmas</button>
+          </div>
+        </div>
         <div class="create-styles" role="list">
           <button type="button" class="create-style-card is-active" data-style="modern" role="listitem">
             <img data-create-asset="styleModern" alt="">
@@ -1449,7 +1457,24 @@ body{
             <img data-create-asset="styleVintage" alt="">
             <span>Vintage</span>
           </button>
+          <button type="button" class="create-style-card create-style-card--xmas" data-style="xmas-old" role="listitem">
+            <img data-create-asset="styleXmasOld" alt="">
+            <span>Old</span>
+          </button>
+          <button type="button" class="create-style-card create-style-card--xmas" data-style="xmas-modern" role="listitem">
+            <img data-create-asset="styleXmasModern" alt="">
+            <span>Modern</span>
+          </button>
+          <button type="button" class="create-style-card create-style-card--xmas" data-style="xmas-gouache" role="listitem">
+            <img data-create-asset="styleXmasGouache" alt="">
+            <span>Gouache</span>
+          </button>
         </div>
+      </div>
+
+      <div class="create-field create-field--picture" id="pictureField" hidden>
+        <p class="create-label">Choose picture:</p>
+        <div class="create-pictures" id="picturePicker" role="radiogroup" aria-label="Picture"></div>
       </div>
 
       <div class="create-field create-field--title">
@@ -1468,7 +1493,13 @@ body{
           <button type="button" class="create-color" data-color="pink" data-hex="#ffe0eb" role="radio" title="Pink"></button>
           <button type="button" class="create-color" data-color="yellow" data-hex="#fef9dc" role="radio" title="Yellow"></button>
           <button type="button" class="create-color" data-color="green" data-hex="#dff5e5" role="radio" title="Green"></button>
+          <button type="button" class="create-color create-color--xmas" data-color="red" data-hex="#76181a" role="radio" title="Christmas red"></button>
         </div>
+      </div>
+
+      <div class="create-field create-field--font" id="fontField" hidden>
+        <p class="create-label">Font:</p>
+        <div class="create-fonts" id="fontPicker" role="radiogroup" aria-label="Title font"></div>
       </div>
 
       <div class="create-field create-field--stamp">
@@ -1620,7 +1651,7 @@ function remapStickersForStyle(fromStyle, toStyle){
   cardData.stickers = cardData.stickers.map(src=>{
     if(!src) return null;
     const idx = from.findIndex(opt => assetPathMatch(opt.src, src));
-    if(idx !== -1) return to[idx].src;
+    if(idx !== -1) return to[idx] ? to[idx].src : null;
     const base = assetBasePath(src).split('/').pop();
     const match = to.find(opt => assetBasePath(opt.src).endsWith('/' + base));
     return match ? match.src : src;
@@ -1689,9 +1720,140 @@ function previewDataFor(side){
 function bindFrontInteractions(root){
   const photo = root.querySelector('.pc-photo');
   if(photo){
-    photo.addEventListener('click', ()=> fileInput.click());
+    photo.addEventListener('click', ()=>{
+      if(isXmas(currentStyle)){
+        // Christmas styles have no upload: point at the ready-made pictures instead.
+        revealPicturePicker();
+        return;
+      }
+      fileInput.click();
+    });
   }
 }
+
+/* ===== Christmas edition ===== */
+const pictureField = document.getElementById('pictureField');
+const picturePicker = document.getElementById('picturePicker');
+const fontField = document.getElementById('fontField');
+const fontPicker = document.getElementById('fontPicker');
+const XMAS_STYLES = (typeof PostcardCard !== 'undefined' && PostcardCard.XMAS_STYLE_IDS) || [];
+const REGULAR_STYLES = ['modern', 'retro70', 'vintage'];
+let xmasPictureIndex = 0;
+let lastRegularStyle = 'modern';
+let lastXmasStyle = XMAS_STYLES[0] || 'xmas-old';
+let regularTitleColor = null;
+
+function isXmas(style){
+  return XMAS_STYLES.indexOf(style) !== -1;
+}
+
+function presetPhoto(style, index){
+  return 'preset:' + style + ':' + index;
+}
+
+function revealPicturePicker(){
+  if(!pictureField || pictureField.hidden) return;
+  pictureField.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  pictureField.classList.remove('is-pulse');
+  void pictureField.offsetWidth;
+  pictureField.classList.add('is-pulse');
+}
+
+function buildPicturePicker(){
+  if(!picturePicker) return;
+  picturePicker.replaceChildren();
+  if(!isXmas(currentStyle)) return;
+  PostcardCard.backgroundOptionsForStyle(currentStyle).forEach((src, i)=>{
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'create-picture' + (i === xmasPictureIndex ? ' is-active' : '');
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', i === xmasPictureIndex ? 'true' : 'false');
+    btn.setAttribute('aria-label', 'Picture ' + (i + 1));
+    btn.innerHTML = '<img src="' + src + '" alt="">';
+    btn.addEventListener('click', ()=>{
+      xmasPictureIndex = i;
+      cardData.photo = presetPhoto(currentStyle, i);
+      buildPicturePicker();
+      mountPreview();
+    });
+    picturePicker.appendChild(btn);
+  });
+}
+
+function buildFontPicker(){
+  if(!fontPicker || !fontField) return;
+  fontPicker.replaceChildren();
+  const fonts = isXmas(currentStyle) ? PostcardCard.xmasTitleFontOptions(currentStyle) : [];
+  fontField.hidden = fonts.length < 2;
+  if(fonts.length < 2){
+    delete cardData.titleFont;
+    return;
+  }
+  if(!fonts.some(f=> f.id === cardData.titleFont)) cardData.titleFont = fonts[0].id;
+  fonts.forEach((font)=>{
+    const active = font.id === cardData.titleFont;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'create-font' + (active ? ' is-active' : '');
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    btn.setAttribute('aria-label', font.label);
+    btn.style.fontFamily = font.family;
+    btn.textContent = font.lowercase ? 'merry' : 'Merry';
+    btn.addEventListener('click', ()=>{
+      cardData.titleFont = font.id;
+      buildFontPicker();
+      mountPreview();
+    });
+    fontPicker.appendChild(btn);
+  });
+}
+
+/** Shows the style cards, pickers and defaults that belong to the edition of currentStyle. */
+function applyEdition(prevStyle){
+  const xmas = isXmas(currentStyle);
+  createPage.dataset.edition = xmas ? 'xmas' : 'regular';
+  document.querySelectorAll('.create-edition-btn').forEach((b)=>{
+    const active = (b.dataset.edition === 'xmas') === xmas;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-checked', active ? 'true' : 'false');
+  });
+  if(pictureField) pictureField.hidden = !xmas;
+  titleInput.placeholder = xmas ? '(e.g. merry christmas)' : '(e.g. postcard from vacation)';
+
+  if(xmas){
+    lastXmasStyle = currentStyle;
+    if(!isXmas(prevStyle)) regularTitleColor = cardData.titleColor;
+    const count = PostcardCard.backgroundOptionsForStyle(currentStyle).length;
+    if(xmasPictureIndex >= count) xmasPictureIndex = 0;
+    cardData.photo = presetPhoto(currentStyle, xmasPictureIndex);
+    // Each Christmas style starts from its own title colour.
+    cardData.titleColor = PostcardCard.XMAS_DEFAULT_TITLE_COLOR[currentStyle];
+    syncTitleColorPicker(cardData.titleColor);
+  } else {
+    lastRegularStyle = currentStyle;
+    if(isXmas(prevStyle)){
+      // Back to a regular style: restore the user's own photo and colour.
+      cardData.photo = photoPreviewUrl;
+      cardData.titleColor = regularTitleColor || PostcardCard.DEFAULT_DATA.titleColor;
+      syncTitleColorPicker(cardData.titleColor);
+      delete cardData.titleFont;
+    }
+  }
+  buildPicturePicker();
+  buildFontPicker();
+}
+
+document.querySelectorAll('.create-edition-btn').forEach((btn)=>{
+  btn.addEventListener('click', ()=>{
+    const wantXmas = btn.dataset.edition === 'xmas';
+    if(wantXmas === isXmas(currentStyle)) return;
+    const target = wantXmas ? lastXmasStyle : lastRegularStyle;
+    const card = document.querySelector('.create-style-card[data-style="' + target + '"]');
+    if(card) card.click();
+  });
+});
 
 function bindBackInteractions(root){
   root.querySelectorAll('.pc-sticker-slot').forEach(slot=>{
@@ -2041,6 +2203,7 @@ document.querySelectorAll('.create-style-card').forEach(btn=>{
     const prevStyle = currentStyle;
     currentStyle = btn.dataset.style;
     remapStickersForStyle(prevStyle, currentStyle);
+    applyEdition(prevStyle);
     document.querySelectorAll('.create-style-card').forEach(b=> b.classList.remove('is-active'));
     btn.classList.add('is-active');
     const url = new URL(location.href);
@@ -2189,8 +2352,18 @@ postageFileInput.addEventListener('change', ()=>{
     cardData.titleColor = vintageCream;
     syncTitleColorPicker(vintageCream);
   }
+  if(isXmas(style)) applyEdition(null);
   if(window.PageTheme) window.PageTheme.applyPageTheme(currentStyle);
 })();
+if(!isXmas(currentStyle)){
+  // ?edition=xmas opens the Christmas edition without naming a style.
+  if(new URLSearchParams(location.search).get('edition') === 'xmas'){
+    const first = document.querySelector('.create-style-card[data-style="' + lastXmasStyle + '"]');
+    if(first) first.click();
+  } else {
+    createPage.dataset.edition = 'regular';
+  }
+}
 
 function safeBuildPickers(){
   if(typeof PostcardCard === 'undefined'){

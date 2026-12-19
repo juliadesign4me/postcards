@@ -4,6 +4,9 @@
     retro: 'retro',
     retro70: 'retro',
     vintage: 'vintage',
+    'xmas-old': 'xmas',
+    'xmas-modern': 'xmas',
+    'xmas-gouache': 'xmas',
   };
 
   function resolveRawStyle(){

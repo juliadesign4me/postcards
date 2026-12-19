@@ -75,6 +75,7 @@ const PostcardCard = (() => {
     if (/^stamp-back-ghost(-[a-z0-9]+)?\.png$/i.test(name)) return true;
     if (/^stamp-front-ref(-[a-z0-9]+)?\.png$/i.test(name)) return true;
     if (name === 'stamp-back.png' && String(src).includes('/modern/')) return true;
+    if (/^postmark-santa-white(-[a-z0-9_-]+)?\.png$/i.test(name)) return true;
     return false;
   }
 
@@ -129,7 +130,149 @@ const PostcardCard = (() => {
     modern: { id: 'modern', label: 'Modern', assets: MODERN_ASSETS },
     retro70: { id: 'retro70', label: 'Retro 70s', assets: styleAssets('retro70') },
     vintage: { id: 'vintage', label: 'Vintage', assets: styleAssets('vintage') },
+    'xmas-old': { id: 'xmas-old', label: 'Old', xmas: true, assets: styleAssets('xmas-old') },
+    'xmas-modern': { id: 'xmas-modern', label: 'Modern', xmas: true, assets: styleAssets('xmas-modern') },
+    'xmas-gouache': { id: 'xmas-gouache', label: 'Gouache', xmas: true, assets: styleAssets('xmas-gouache') },
   };
+
+  const XMAS_STYLE_IDS = ['xmas-old', 'xmas-modern', 'xmas-gouache'];
+
+  function isXmasStyle(styleId) {
+    return XMAS_STYLE_IDS.indexOf(styleId) !== -1;
+  }
+
+  /** Ready-made front images of a Christmas style (those styles have no photo upload). */
+  function backgroundOptionsForStyle(styleId) {
+    return ((CARD_ASSETS.backgrounds || {})[styleId] || []).map(withCacheBust);
+  }
+
+  /**
+   * Christmas pictures are saved as "preset:<style>:<index>" so a stored card keeps
+   * working when the bundled file names change between builds.
+   */
+  function resolvePresetPhoto(photo) {
+    if (typeof photo !== 'string' || photo.indexOf('preset:') !== 0) return photo;
+    const parts = photo.split(':');
+    const options = backgroundOptionsForStyle(parts[1]);
+    return options[Number(parts[2])] || options[0] || null;
+  }
+
+  const XMAS_TITLE_HINT_LINE1 = 'Merry';
+  const XMAS_TITLE_HINT_LINE2 = 'Christmas';
+
+  /** Title fonts a Christmas style offers; the first one is its default. */
+  const XMAS_TITLE_FONTS = {
+    'xmas-old': [
+      { id: 'oleo', label: 'Oleo Script', family: '"Oleo Script Swash Caps", cursive', weight: 700, size: 62, lineHeight: 62, backSize: 34 },
+    ],
+    'xmas-modern': [
+      { id: 'rainbow', label: 'Handwritten', family: '"Over the Rainbow", cursive', weight: 400, size: 62, lineHeight: 70, backSize: 34, lowercase: true },
+      { id: 'fredericka', label: 'Chalk', family: '"Fredericka the Great", serif', weight: 400, size: 68, lineHeight: 70, backSize: 36 },
+    ],
+    'xmas-gouache': [
+      {
+        id: 'display', label: 'Display', family: '"Noto Serif Display", serif', weight: 400, stretch: 'extra-condensed',
+        size: 66, lineHeight: 68, backSize: 36, uppercase: true,
+        initial: { family: '"Great Vibes", cursive', size: 108, overlap: 0.10, drop: 7 },
+      },
+    ],
+  };
+
+  /** Bottom edge (card px) the two-line Christmas title sits on, in the picture's free zone. */
+  const XMAS_TITLE_BOTTOM = 514;
+
+  function xmasFrontTitleTop(spec) {
+    return XMAS_TITLE_BOTTOM - 2 * spec.lineHeight;
+  }
+
+  const XMAS_DEFAULT_TITLE_COLOR = {
+    'xmas-old': '#76181a',
+    'xmas-modern': '#ffffff',
+    'xmas-gouache': '#0c0c0c',
+  };
+
+  function xmasTitleFontOptions(styleId) {
+    return XMAS_TITLE_FONTS[styleId] || [];
+  }
+
+  function xmasTitleSpec(styleId, data) {
+    const options = xmasTitleFontOptions(styleId);
+    const picked = data && data.titleFont;
+    return options.find((o) => o.id === picked) || options[0] || null;
+  }
+
+  function xmasCase(spec, text) {
+    if (spec.uppercase) return String(text).toUpperCase();
+    if (spec.lowercase) return String(text).toLowerCase();
+    return String(text);
+  }
+
+  /** Splits a line into words; with a decorative initial each word is [first letter, rest]. */
+  function xmasTitleWords(spec, text) {
+    return String(text).split(/\s+/).filter(Boolean).map((word) => {
+      if (!spec.initial) return { initial: '', rest: xmasCase(spec, word) };
+      const first = Array.from(word)[0];
+      return { initial: first.toUpperCase(), rest: xmasCase(spec, word.slice(first.length)) };
+    });
+  }
+
+  function xmasTitleLineHtml(spec, text, isHint, lineClass) {
+    const hint = isHint ? ' pc-line-hint' : '';
+    const words = xmasTitleWords(spec, text).map((w) => {
+      if (!spec.initial) return escapeHtml(w.rest);
+      const ini = spec.initial;
+      return '<span class="pc-xmas-word">' +
+        '<span class="pc-xmas-initial" style="font-family:' + ini.family.replace(/"/g, "'") + ';font-size:' + ini.size +
+        'px;margin-right:' + (-ini.overlap * ini.size).toFixed(1) + 'px;top:' + ini.drop + 'px">' + escapeHtml(w.initial) + '</span>' +
+        escapeHtml(w.rest) + '</span>';
+    }).join(' ');
+    return '<span class="' + lineClass + hint + '">' + words + '</span>';
+  }
+
+  function xmasTitleHtml(spec, t) {
+    let html = xmasTitleLineHtml(spec, t.line1, t.isHint1, 'pc-title-line1');
+    if (t.line2 || t.isHint2) {
+      html += '<br>' + xmasTitleLineHtml(spec, t.line2, t.isHint2, 'pc-title-line2');
+    }
+    return html;
+  }
+
+  function applyXmasTitleStyle(el, spec, side) {
+    const size = side === 'front' ? spec.size : spec.backSize;
+    const lh = side === 'front' ? spec.lineHeight : Math.round(spec.backSize * spec.lineHeight / spec.size);
+    el.classList.add('pc-xmas-title');
+    el.style.fontFamily = spec.family;
+    el.style.fontWeight = String(spec.weight);
+    el.style.fontStretch = spec.stretch || 'normal';
+    el.style.fontSize = size + 'px';
+    el.style.lineHeight = lh + 'px';
+    if (side === 'front') el.style.top = xmasFrontTitleTop(spec) + 'px';
+  }
+
+  function canvasFont(spec, px) {
+    return 'normal ' + spec.weight + ' ' + (spec.stretch ? spec.stretch + ' ' : '') + Math.round(px) + 'px ' + spec.family;
+  }
+
+  /** Draws one Christmas title line on canvas, mirroring xmasTitleLineHtml. */
+  function drawXmasTitleLine(ctx, spec, text, x, baselineY, scale) {
+    const size = spec.size * scale;
+    ctx.font = canvasFont(spec, size);
+    const space = ctx.measureText(' ').width;
+    let cursor = x;
+    xmasTitleWords(spec, text).forEach((w) => {
+      if (spec.initial && w.initial) {
+        const ini = spec.initial;
+        const iniSize = ini.size * scale;
+        ctx.font = 'normal 400 ' + Math.round(iniSize) + 'px ' + ini.family;
+        ctx.fillText(w.initial, cursor, baselineY + ini.drop * scale);
+        cursor += ctx.measureText(w.initial).width - ini.overlap * iniSize;
+      }
+      ctx.font = canvasFont(spec, size);
+      ctx.fillText(w.rest, cursor, baselineY);
+      cursor += ctx.measureText(w.rest).width + space;
+    });
+  }
+
 
   const DEFAULT_DATA = {
     titleLine1: '',
@@ -262,9 +405,10 @@ const PostcardCard = (() => {
     const line2 = (data.titleLine2 || '').trim();
     const hasCustom = Boolean(line1 || line2);
     if (!hasCustom) {
+      const xmas = isXmasStyle(data.style);
       return {
-        line1: TITLE_HINT_LINE1,
-        line2: TITLE_HINT_LINE2,
+        line1: xmas ? XMAS_TITLE_HINT_LINE1 : TITLE_HINT_LINE1,
+        line2: xmas ? XMAS_TITLE_HINT_LINE2 : TITLE_HINT_LINE2,
         isHint1: true,
         isHint2: true,
       };
@@ -301,6 +445,7 @@ const PostcardCard = (() => {
     const picked = data.titleColor;
     if (styleId === 'retro70') return picked || '#ffe0eb';
     if (styleId === 'vintage') return picked || '#f6eed8';
+    if (isXmasStyle(styleId)) return picked || XMAS_DEFAULT_TITLE_COLOR[styleId];
     return picked || '#0c0c0c';
   }
 
@@ -318,6 +463,10 @@ const PostcardCard = (() => {
         document.fonts.load('400 50px "Rye"'),
         document.fonts.load('400 28px "Rye"'),
         document.fonts.load('400 16px "Rye"'),
+        document.fonts.load('700 62px "Oleo Script Swash Caps"'),
+        document.fonts.load('400 62px "Over the Rainbow"'),
+        document.fonts.load('400 68px "Fredericka the Great"'),
+        document.fonts.load('normal 400 extra-condensed 66px "Noto Serif Display"'),
       ];
       titleFontsReady = Promise.all(loads);
     }
@@ -455,7 +604,7 @@ const PostcardCard = (() => {
       const cta = document.createElement('div');
       cta.className = 'pc-upload-cta';
       cta.innerHTML =
-        '<img src="' + a.uploadIcon + '" alt=""><span>upload image</span>';
+        '<img src="' + a.uploadIcon + '" alt=""><span>' + (style.xmas ? 'choose a picture' : 'upload image') + '</span>';
       photo.appendChild(cta);
     }
     root.appendChild(photo);
@@ -469,6 +618,11 @@ const PostcardCard = (() => {
     title.style.fontWeight = (style.id === 'retro70' || style.id === 'vintage') ? '400' : '';
     const frontTitleColor = resolveFrontTitleColor(style.id, data);
     title.style.color = frontTitleColor;
+    if (style.xmas) {
+      const spec = xmasTitleSpec(style.id, data);
+      title.innerHTML = xmasTitleHtml(spec, t);
+      applyXmasTitleStyle(title, spec, 'front');
+    }
     if (style.id === 'retro70' || style.id === 'vintage') {
       title.style.setProperty('--pc-front-title-color', frontTitleColor);
     }
@@ -524,6 +678,12 @@ const PostcardCard = (() => {
     title.style.fontWeight = (style.id === 'retro70' || style.id === 'vintage') ? '400' : '';
     if (style.id === 'retro70') title.style.color = '#0c0c0c';
     if (style.id === 'vintage') title.style.color = '#000';
+    if (style.xmas) {
+      const spec = xmasTitleSpec(style.id, data);
+      const plain = Object.assign({}, spec, { initial: null });
+      title.innerHTML = xmasTitleHtml(plain, t);
+      applyXmasTitleStyle(title, plain, 'back');
+    }
     inner.appendChild(title);
 
     const stickers = document.createElement('div');
@@ -648,6 +808,8 @@ const PostcardCard = (() => {
     const style = STYLES[styleId];
     if (!style || !style.assets) throw new Error('Style not implemented: ' + styleId);
     const d = mergeData(data);
+    d.style = styleId;
+    d.photo = resolvePresetPhoto(d.photo);
     if (side === 'front') return buildFrontModern(style, d);
     if (side === 'back') return buildBackModern(style, d);
     throw new Error('Unknown side: ' + side);
@@ -770,6 +932,27 @@ const PostcardCard = (() => {
       return;
     }
 
+    if (isXmasStyle(styleId)) {
+      const full = xmasTitleSpec(styleId, data);
+      const spec = side === 'front' ? full : Object.assign({}, full, { initial: null });
+      const scale = k * (side === 'front' ? 1 : full.backSize / full.size);
+      const lh = full.lineHeight * scale;
+      const x = 80 * k;
+      const top = (side === 'front' ? xmasFrontTitleTop(full) : 80) * k;
+      // CSS puts the baseline roughly 0.8 em below the top of a line box of this height.
+      const base = top + (lh - full.size * scale) / 2 + full.size * scale * 0.8;
+      ctx.fillStyle = side === 'front' ? resolveFrontTitleColor(styleId, data) : (data.titleColor || '#fff');
+      ctx.textBaseline = 'alphabetic';
+      ctx.globalAlpha = t.isHint1 ? hintOpacity : 1;
+      drawXmasTitleLine(ctx, spec, t.line1, x, base, scale);
+      if (t.line2 || t.isHint2) {
+        ctx.globalAlpha = t.isHint2 ? hintOpacity : 1;
+        drawXmasTitleLine(ctx, spec, t.line2, x, base + lh, scale);
+      }
+      ctx.restore();
+      return;
+    }
+
     const color = data.titleColor || (side === 'front' ? '#0c0c0c' : '#fff');
     if (side === 'front') {
       const x = 80 * k;
@@ -820,6 +1003,8 @@ const PostcardCard = (() => {
   async function renderFrontModern(style, data, scale) {
     const a = style.assets;
     const d = mergeData(data);
+    d.style = style.id;
+    d.photo = resolvePresetPhoto(d.photo);
     const s = scale || 1;
     const cw = Math.round(W * s);
     const ch = Math.round(H * s);
@@ -897,6 +1082,7 @@ const PostcardCard = (() => {
 
   async function renderBackModern(style, data, scale) {
     const d = mergeData(data);
+    d.style = style.id;
     const a = style.assets;
     const isRetro = style.id === 'retro70';
     const isVintage = style.id === 'vintage';
@@ -1075,6 +1261,12 @@ const PostcardCard = (() => {
     RETRO_DEFAULT_TITLE_COLOR,
     VINTAGE_DEFAULT_TITLE_COLOR,
     photoForStyle,
+    isXmasStyle,
+    XMAS_STYLE_IDS,
+    backgroundOptionsForStyle,
+    resolvePresetPhoto,
+    xmasTitleFontOptions,
+    XMAS_DEFAULT_TITLE_COLOR,
   };
 })();
 

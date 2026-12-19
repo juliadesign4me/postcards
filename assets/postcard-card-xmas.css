@@ -1,0 +1,30 @@
+/* Christmas edition cards (xmas-old, xmas-modern, xmas-gouache).
+   They reuse the modern card layout; only the title treatment differs.
+   Font, size and line height are set inline by postcard-card.js so that the
+   DOM preview and the canvas export stay in sync. */
+.postcard-card .pc-xmas-title,
+.postcard-card .pc-xmas-title .pc-title-line1,
+.postcard-card .pc-xmas-title .pc-title-line2{
+  text-decoration:none;
+  letter-spacing:0;
+}
+.postcard-card .pc-xmas-title .pc-title-line1,
+.postcard-card .pc-xmas-title .pc-title-line2{
+  font:inherit;
+  color:inherit;
+}
+.postcard-card .pc-xmas-word{
+  white-space:nowrap;
+}
+/* Decorative script initial of the Gouache style: taller than the line, so it
+   must not push the line box open. */
+.postcard-card .pc-xmas-initial{
+  position:relative;
+  display:inline-block;
+  line-height:0;
+  font-weight:400;
+  font-stretch:normal;
+}
+.postcard-card--xmas-modern.postcard-card--front .pc-photo{
+  background:#0c0c0c;
+}

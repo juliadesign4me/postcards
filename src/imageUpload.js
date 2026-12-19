@@ -107,7 +107,8 @@ export async function resolvePhotoForStorage(photoValue, photoBlob){
   if(!photoValue){
     return null;
   }
-  if(isRemotePhotoUrl(photoValue) || photoValue.startsWith('assets/')){
+  // 'preset:' = a ready-made Christmas picture bundled with the site (nothing to upload).
+  if(isRemotePhotoUrl(photoValue) || photoValue.startsWith('assets/') || photoValue.startsWith('preset:')){
     return photoValue;
   }
   if(isDataUrl(photoValue)){
