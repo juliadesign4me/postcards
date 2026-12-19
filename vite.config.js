@@ -39,6 +39,8 @@ export default defineConfig({
   root: '.',
   envDir: '.',
   plugins: [copyStaticAssets()],
+  // Inside Figma the dev server is reached through Figma's own host name.
+  server: process.env.FIGMA ? { allowedHosts: true } : undefined,
   build: {
     rollupOptions: {
       input: {
