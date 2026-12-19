@@ -56,3 +56,27 @@
   .welcome-preview{width:calc((100vw - 32px) * 0.74) !important;max-width:254px !important;margin-top:14px !important;}
   .welcome-styles{margin-top:12px !important;}
 }
+
+/* Christmas cat (home page only) */
+.welcome-cat{
+  position:fixed;
+  left:0;
+  bottom:44px;
+  width:250px;
+  aspect-ratio:5 / 3;
+  pointer-events:none;
+  z-index:6;
+  display:none;
+  will-change:transform;
+  transform-origin:50% 93%;
+}
+.welcome-cat.is-on{display:block;}
+.welcome-cat img{
+  display:block;
+  width:100%;
+  height:100%;
+  /* feet sit at 93% of the sprite height: drop the empty strip below them under the floor line */
+  transform:translateY(6.8%);
+  user-select:none;
+  -webkit-user-drag:none;
+}
