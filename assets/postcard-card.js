@@ -36,6 +36,7 @@ const PostcardCard = (() => {
       uploadIcon: style.uploadIcon,
       uploadIconSm: CARD_ASSETS.uploadIconSm,
       postageFrame: style.postageFrame,
+      backPaper: style.backPaper,
     };
     if (id === 'vintage') {
       assets.bgPaper = style.bgPaper;
@@ -196,8 +197,10 @@ const PostcardCard = (() => {
   const XMAS_BACK_TITLE_COLOR = {
     'xmas-old': '#76181a',
     'xmas-modern': '#ffffff',
-    'xmas-gouache': '#ffffff',
+    'xmas-gouache': '#0c0c0c',
   };
+  /** Painted paper inside the dark frame on the back (Gouache). */
+  const BACK_PAPER = { x: 32, y: 32, w: 762, h: 508, radius: 12 };
   /** Styles whose back is a light card (dark lines, ink-blue handwriting). */
   function hasLightBack(styleId) {
     return styleId === 'retro70' || styleId === 'xmas-old';
@@ -709,6 +712,14 @@ const PostcardCard = (() => {
 
     if (style.id === 'vintage') appendVintageBg(root, a);
 
+    if (a.backPaper) {
+      const paper = document.createElement('img');
+      paper.className = 'pc-back-paper';
+      paper.src = a.backPaper;
+      paper.alt = '';
+      root.appendChild(paper);
+    }
+
     const inner = document.createElement('div');
     inner.className = 'pc-back-inner';
 
@@ -1148,7 +1159,9 @@ const PostcardCard = (() => {
     const a = style.assets;
     const isRetro = hasLightBack(style.id);
     const isVintage = style.id === 'vintage';
-    const isStyled = isRetro || isVintage;
+    const hasPaper = Boolean(a.backPaper);
+    const isStyled = isRetro || isVintage || hasPaper;
+    const inkColor = isVintage ? '#141964' : (isRetro ? '#141ea9' : (hasPaper ? '#1b1b1b' : '#fff'));
     const s = scale || 1;
     const cw = Math.round(W * s);
     const ch = Math.round(H * s);
@@ -1166,7 +1179,16 @@ const PostcardCard = (() => {
       ctx.drawImage(frame, 0, 0, cw, ch);
     }
 
-    if (!isVintage) {
+    if (hasPaper) {
+      const paper = await loadImage(a.backPaper);
+      ctx.save();
+      drawRoundedRect(ctx, BACK_PAPER.x * k, BACK_PAPER.y * k, BACK_PAPER.w * k, BACK_PAPER.h * k, BACK_PAPER.radius * k);
+      ctx.clip();
+      drawCover(ctx, paper, BACK_PAPER.x * k, BACK_PAPER.y * k, BACK_PAPER.w * k, BACK_PAPER.h * k);
+      ctx.restore();
+    }
+
+    if (!isVintage && !hasPaper) {
       ctx.strokeStyle = isRetro ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.2)';
       ctx.lineWidth = 1.4 * k;
       ctx.setLineDash([6 * k, 4 * k]);
@@ -1210,7 +1232,7 @@ const PostcardCard = (() => {
 
     if (d.from || d.to) {
       ctx.font = Math.round(20 * k) + 'px "Homemade Apple", cursive';
-      ctx.fillStyle = isVintage ? '#141964' : (isRetro ? '#141ea9' : '#fff');
+      ctx.fillStyle = inkColor;
       if (d.from) ctx.fillText(d.from, 492 * k, 153 * k);
       if (d.to) ctx.fillText(d.to, 492 * k, 202 * k);
     }
@@ -1226,7 +1248,7 @@ const PostcardCard = (() => {
     wrapMessage(d.message).forEach((line, i) => {
       if (!line) return;
       ctx.font = Math.round(20 * k) + 'px "Homemade Apple", cursive';
-      ctx.fillStyle = isVintage ? '#141964' : (isRetro ? '#141ea9' : '#fff');
+      ctx.fillStyle = inkColor;
       ctx.fillText(line, 418 * k, (267 + i * messageLineH) * k);
     });
 

@@ -30,7 +30,7 @@
 }
 
 /* Old: the picture is aged paper, so it sits square inside the cream stamp frame. */
-.postcard-card--xmas-old.postcard-card--front .pc-photo{
+.postcard-card.postcard-card--modern.postcard-card--xmas-old.postcard-card--front .pc-photo{
   border-radius:3px;
 }
 
@@ -43,47 +43,81 @@
 }
 
 /* Old: light toothed card like the regular Retro style, back side included. */
-.postcard-card--xmas-old.postcard-card--back .pc-back-inner{
+.postcard-card.postcard-card--modern.postcard-card--xmas-old.postcard-card--back .pc-back-inner{
   border-color:rgba(0,0,0,0.16);
 }
-.postcard-card--xmas-old .pc-back-divider{
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-back-divider{
   background:rgba(0,0,0,0.16);
 }
-.postcard-card--xmas-old .pc-sticker-slot--empty{
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-sticker-slot--empty{
   border-color:rgba(0,0,0,0.16);
 }
-.postcard-card--xmas-old .pc-field label{
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-field label{
   color:#282828;
 }
-.postcard-card--xmas-old .pc-field .pc-handwriting{
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-field .pc-handwriting{
   color:#141ea9;
 }
-.postcard-card--xmas-old .pc-field .pc-line,
-.postcard-card--xmas-old .pc-message-lines .pc-line{
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-field .pc-line,
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-message-lines .pc-line{
   background:rgba(0,0,0,0.16);
 }
-.postcard-card--xmas-old .pc-message-text{
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-message-text{
   color:#141ea9;
 }
-.postcard-card--xmas-old .pc-postage-slot{
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-postage-slot{
   left:652px;
   top:30px;
   width:80px;
   height:112px;
 }
-.postcard-card--xmas-old .pc-postage-art{
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-postage-art{
   left:10.53%;
   top:7.14%;
   width:80%;
   height:87.5%;
 }
-.postcard-card--xmas-old .pc-postage-inner{
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-postage-inner{
   left:10.53%;
   top:7.14%;
   width:80%;
   height:87.5%;
 }
-.postcard-card--xmas-old .pc-stamp-slot--front img,
-.postcard-card--xmas-old .pc-stamp-slot--back img{
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-stamp-slot--front img,
+.postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-stamp-slot--back img{
   object-fit:contain;
+}
+
+/* Gouache: dark toothed frame, painted gouache paper inside on the back. */
+.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-back-paper{
+  position:absolute;
+  left:32px;
+  top:32px;
+  width:762px;
+  height:508px;
+  object-fit:cover;
+  border-radius:12px;
+  z-index:2;
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-gouache.postcard-card--back .pc-back-inner{
+  border-color:transparent;
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-back-divider{
+  background:rgba(0,0,0,0.16);
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-sticker-slot--empty{
+  border-color:rgba(0,0,0,0.16);
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-field label{
+  color:#282828;
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-field .pc-handwriting{
+  color:#1b1b1b;
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-field .pc-line,
+.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-message-lines .pc-line{
+  background:rgba(0,0,0,0.16);
+}
+.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-message-text{
+  color:#1b1b1b;
 }
