@@ -283,8 +283,8 @@ const editionButtons = document.querySelectorAll('.welcome-edition-btn');
 const welcomeCat = (function(){
   const el = document.getElementById('welcomeCat');
   const SRC = (name)=> 'assets/welcome/shared/xmas-cat/' + name + '.png';
-  const WALK = ['walk', 'walk-2', 'walk-3', 'walk-4'];   // stride, passing, opposite stride, passing
-  const POSES = WALK.concat(['sit', 'hunt', 'jump', 'play', 'sleep']);
+  const WALK = ['walk', 'walk-3'];   // plain walk: stride, opposite stride (legs swing forward and back)
+  const POSES = WALK.concat(['hunt', 'jump', 'sleep']);
   const frames = {};
   let shown = null;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -292,9 +292,9 @@ const welcomeCat = (function(){
   let x = 0, dir = -1, state = 'walk', until = 0, targetX = 0, phase = 0, jumpFrom = 0, jumpTo = 0, jumpStart = 0;
 
   function isMobile(){ return window.matchMedia('(max-width:900px)').matches; }
-  function width(){ return isMobile() ? 120 : 280; }
+  function width(){ return isMobile() ? 150 : 322; }
   function bounds(){
-    const pad = isMobile() ? -22 : frameBg.getInset() + 8;
+    const pad = isMobile() ? -28 : frameBg.getInset() + 8;
     return { min: pad, max: Math.max(pad, window.innerWidth - width() - pad) };
   }
   function floor(){
@@ -334,10 +334,9 @@ const welcomeCat = (function(){
   }
   function rest(now){
     const r = Math.random();
-    if(r < 0.3){ state = 'sit'; until = now + 2200 + Math.random() * 2200; setPose('sit'); }
-    else if(r < 0.55){ state = 'play'; until = now + 3200 + Math.random() * 2500; setPose('play'); }
-    else if(r < 0.75){ state = 'sleep'; until = now + 5000 + Math.random() * 4000; setPose('sleep'); }
-    else { state = 'hunt'; until = now + 1300; setPose('hunt'); pickTarget(); }
+    // he only stalks-and-pounces or naps between walks
+    if(r < 0.35){ state = 'sleep'; until = now + 5000 + Math.random() * 4000; setPose('sleep'); }
+    else { state = 'hunt'; until = now + 1300 + Math.random() * 900; setPose('hunt'); pickTarget(); }
   }
   function render(lift, tilt){
     el.style.width = width() + 'px';
@@ -353,10 +352,9 @@ const welcomeCat = (function(){
     x = Math.min(b.max, Math.max(b.min, x));
     let lift = 0, tilt = 0;
     if(state === 'walk'){
-      const speed = isMobile() ? 34 : 58;
+      const speed = isMobile() ? 42 : 66;
       x += dir * speed * dt;
-      // four frames per stride; one stride covers about a quarter of the sprite width
-      phase += (speed * dt) / (width() * 0.26) * WALK.length;
+      phase += dt / 0.3;                          // each stride frame is held for 0.3 s
       setPose(WALK[Math.floor(phase) % WALK.length]);
       if((dir < 0 && x <= targetX) || (dir > 0 && x >= targetX)){ x = targetX; rest(now); }
     } else if(state === 'hunt'){
@@ -364,21 +362,20 @@ const welcomeCat = (function(){
       if(now >= until){
         state = 'jump'; setPose('jump');
         jumpFrom = x;
-        const reach = (isMobile() ? 70 : 190) * dir;
+        const reach = (isMobile() ? 88 : 220) * dir;
         jumpTo = Math.min(b.max, Math.max(b.min, x + reach));
         jumpStart = now;
       }
     } else if(state === 'jump'){
       const p = Math.min(1, (now - jumpStart) / 620);
       x = jumpFrom + (jumpTo - jumpFrom) * p;
-      lift = Math.sin(p * Math.PI) * (isMobile() ? 16 : 30);
+      lift = Math.sin(p * Math.PI) * (isMobile() ? 20 : 34);
       if(p >= 1) startWalk(now);
     } else if(state === 'sleep'){
       lift = Math.sin(now / 900) * 1.2;           // breathing
       if(now >= until) startWalk(now);
-    } else {
-      if(state === 'play') tilt = Math.sin(now / 180) * 1.5;
-      if(now >= until) startWalk(now);
+    } else if(now >= until){
+      startWalk(now);
     }
     render(lift, tilt);
     raf = requestAnimationFrame(tick);
@@ -402,7 +399,7 @@ const welcomeCat = (function(){
     x = b.max; dir = -1; last = 0;
     if(reduced){
       x = b.min + (b.max - b.min) * 0.5;
-      setPose('sit');
+      setPose('sleep');
       render(0, 0);
       return;
     }
