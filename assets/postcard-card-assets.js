@@ -72,7 +72,6 @@ import vintageInnerFrame from './postcards/vintage/inner-frame.svg';
 
 
 // ---- Christmas edition
-import xmasOldFrontFrame from './postcards/xmas-old/front-frame.svg';
 import xmasModernFrontFrame from './postcards/xmas-modern/front-frame.svg';
 import xmasPostmarkBlack from './postcards/xmas-site/postmark-santa-black.png';
 import xmasPostmarkWhite from './postcards/xmas-site/postmark-santa-white.png';
@@ -160,7 +159,7 @@ export const CARD_ASSETS = {
     modern: [createStampBack1, createStampBack2],
     retro70: [retroStampBack, createStampBack2],
     vintage: [vintageStampBack, createStampBack2],
-    'xmas-old': [xmasPostmarkWhite, xmasPostmarkBlack],
+    'xmas-old': [xmasPostmarkBlack, xmasPostmarkWhite],
     'xmas-modern': [xmasPostmarkWhite, xmasPostmarkBlack],
     'xmas-gouache': [xmasPostmarkWhite, xmasPostmarkBlack],
   },
@@ -171,7 +170,7 @@ export const CARD_ASSETS = {
     modern: modernPostageFrame,
     retro70: retroPostageFrame,
     vintage: vintagePostageFrame,
-    'xmas-old': modernPostageFrame,
+    'xmas-old': retroPostageFrame,
     'xmas-modern': modernPostageFrame,
     'xmas-gouache': modernPostageFrame,
   },
@@ -262,11 +261,11 @@ export const CARD_ASSETS = {
       innerFrame: vintageInnerFrame,
     },
     'xmas-old': {
-      frontFrame: xmasOldFrontFrame,
-      frontFrameEmpty: xmasOldFrontFrame,
-      backFrame: modernBackFrame,
+      frontFrame: retroFrontFrame,
+      frontFrameEmpty: retroFrontFrame,
+      backFrame: retroBackFrame,
       uploadIcon: modernUploadIcon,
-      postageFrame: modernPostageFrame,
+      postageFrame: retroPostageFrame,
     },
     'xmas-modern': {
       frontFrame: xmasModernFrontFrame,

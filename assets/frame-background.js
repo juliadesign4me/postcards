@@ -8,16 +8,53 @@
   const HOLE_PITCH = HOLE_R * 2 + HOLE_GAP;
   const MOBILE_MQ = '(max-width:900px)';
 
+  const XMAS_PATTERN_SRC = 'assets/welcome/shared/xmas-bg-pattern.jpg';
+  const XMAS_PATTERN_ID = 'xmasBgPattern';
+  const XMAS_PATTERN_TILE = 460;
+
   function themeKey(raw){
     if(raw === 'retro' || raw === 'retro70') return 'retro';
     if(raw === 'vintage') return 'vintage';
+    if(String(raw).indexOf('xmas') === 0) return 'xmas';
     return 'modern';
+  }
+
+  /** Christmas edition: the stamp sheet is filled with the bows-and-fir pattern instead of flat pink. */
+  function applyXmasFill(on){
+    const fill = document.getElementById('stampFill');
+    if(!fill) return;
+    if(!on){
+      fill.style.fill = '';
+      return;
+    }
+    const svg = fill.ownerSVGElement;
+    if(svg && !svg.querySelector('#' + XMAS_PATTERN_ID)){
+      let defs = svg.querySelector('defs');
+      if(!defs){
+        defs = document.createElementNS(SVG_NS, 'defs');
+        svg.insertBefore(defs, svg.firstChild);
+      }
+      const pattern = document.createElementNS(SVG_NS, 'pattern');
+      pattern.setAttribute('id', XMAS_PATTERN_ID);
+      pattern.setAttribute('patternUnits', 'userSpaceOnUse');
+      pattern.setAttribute('width', XMAS_PATTERN_TILE);
+      pattern.setAttribute('height', XMAS_PATTERN_TILE);
+      const img = document.createElementNS(SVG_NS, 'image');
+      img.setAttribute('href', XMAS_PATTERN_SRC);
+      img.setAttribute('width', XMAS_PATTERN_TILE);
+      img.setAttribute('height', XMAS_PATTERN_TILE);
+      img.setAttribute('preserveAspectRatio', 'none');
+      pattern.appendChild(img);
+      defs.appendChild(pattern);
+    }
+    fill.style.fill = 'url(#' + XMAS_PATTERN_ID + ')';
   }
 
   function applyTheme(pageEl, rawStyle){
     const theme = themeKey(rawStyle);
     document.documentElement.dataset.style = theme;
     if(pageEl) pageEl.dataset.style = theme;
+    applyXmasFill(theme === 'xmas');
     return theme;
   }
 

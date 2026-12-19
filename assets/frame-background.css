@@ -66,3 +66,16 @@ html[data-style="vintage"],
     display:none;
   }
 }
+
+/* Christmas edition: pink with the bows-and-fir pattern */
+html[data-style="xmas"],
+.frame-page[data-style="xmas"]{
+  --frame-fill:#e7dde1;
+}
+@media (max-width:900px){
+  html[data-style="xmas"],
+  html[data-style="xmas"] body{
+    background:#e7dde1 url('./welcome/shared/xmas-bg-pattern.jpg') repeat center top / 300px 300px;
+  }
+  .frame-page[data-style="xmas"]{background:transparent;}
+}

@@ -117,3 +117,17 @@
   .create-style-head{align-items:center;}
   .create-edition-btn{padding:4px 9px;font-size:12px;}
 }
+
+/* Christmas edition: the pink panel carries the bows-and-fir pattern */
+.create-page[data-edition="xmas"] .create-bg-deco{
+  background:#e7dde1 url('./welcome/shared/xmas-bg-pattern.jpg') repeat left top / 400px 400px;
+}
+@media (max-width:900px){
+  .create-page[data-edition="xmas"] .create-stage{
+    background:#e7dde1 url('./welcome/shared/xmas-bg-pattern.jpg') repeat center top / 300px 300px;
+  }
+  .create-page[data-edition="xmas"] .create-topnav,
+  .create-page[data-edition="xmas"] .create-hero{
+    background:transparent;
+  }
+}

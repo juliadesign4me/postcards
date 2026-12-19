@@ -192,6 +192,17 @@ const PostcardCard = (() => {
     'xmas-gouache': '#0c0c0c',
   };
 
+  /** Back-side title colour: Old has a light back, Modern and Gouache a dark one. */
+  const XMAS_BACK_TITLE_COLOR = {
+    'xmas-old': '#76181a',
+    'xmas-modern': '#ffffff',
+    'xmas-gouache': '#ffffff',
+  };
+  /** Styles whose back is a light card (dark lines, ink-blue handwriting). */
+  function hasLightBack(styleId) {
+    return styleId === 'retro70' || styleId === 'xmas-old';
+  }
+
   function xmasTitleFontOptions(styleId) {
     return XMAS_TITLE_FONTS[styleId] || [];
   }
@@ -719,6 +730,7 @@ const PostcardCard = (() => {
       const plain = Object.assign({}, spec, { initial: null });
       title.innerHTML = xmasTitleHtml(plain, t);
       applyXmasTitleStyle(title, plain, 'back');
+      title.style.color = XMAS_BACK_TITLE_COLOR[style.id];
     }
     inner.appendChild(title);
 
@@ -991,7 +1003,7 @@ const PostcardCard = (() => {
       const top = (side === 'front' ? xmasFrontTitleTop(full) : 80) * k;
       // CSS puts the baseline roughly 0.8 em below the top of a line box of this height.
       const base = top + (lh - full.size * scale) / 2 + full.size * scale * 0.8;
-      ctx.fillStyle = side === 'front' ? resolveFrontTitleColor(styleId, data) : (data.titleColor || '#fff');
+      ctx.fillStyle = side === 'front' ? resolveFrontTitleColor(styleId, data) : XMAS_BACK_TITLE_COLOR[styleId];
       ctx.textBaseline = 'alphabetic';
       ctx.globalAlpha = t.isHint1 ? hintOpacity : 1;
       drawXmasTitleLine(ctx, spec, t.line1, x, base, scale);
@@ -1134,7 +1146,7 @@ const PostcardCard = (() => {
     const d = mergeData(data);
     d.style = style.id;
     const a = style.assets;
-    const isRetro = style.id === 'retro70';
+    const isRetro = hasLightBack(style.id);
     const isVintage = style.id === 'vintage';
     const isStyled = isRetro || isVintage;
     const s = scale || 1;
