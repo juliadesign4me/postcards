@@ -286,10 +286,11 @@ const welcomeCat = (function(){
   /* Walking is a cut-out puppet: the body is one picture and each of the four legs is its own layer
      that swings from the shoulder / hip, in the order a real cat walks. Numbers are in the 1500x900 sprite box. */
   const RIG = {
-    front: { left: 333, top: 539, w: 109, h: 304, ox: 48.6, oy: 20, len: 243, swing: 20 },
-    hind:  { left: 645, top: 527, w: 134, h: 316, ox: 49.9, oy: 20, len: 253, swing: 18 },
+    front: { left: 333, top: 539, w: 109, h: 304, ox: 48.6, oy: 20, len: 243, swing: 15, kneeX: 59.6, bend: 34 },
+    hind:  { left: 645, top: 527, w: 134, h: 316, ox: 49.9, oy: 20, len: 253, swing: 14, kneeX: 57.5, bend: 28 },
   };
-  const STANCE = 0.65;                       // share of the step during which a paw is on the ground
+  const KNEE_Y = 60;                         // the lower leg folds at 60% of the leg's height
+  const STANCE = 0.62;                       // share of the step during which a paw is on the ground
   // lateral-sequence walk: near hind, near front, far hind, far front
   const LEGS = [
     { kind: 'front', far: true,  phase: 0.75 },
@@ -299,6 +300,7 @@ const welcomeCat = (function(){
   ];
   const POSES = ['hunt', 'jump', 'sleep'];
   const frames = {};
+  let catBody = null;
   let shown = null;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let running = false, raf = 0, last = 0, preloaded = false;
@@ -325,24 +327,34 @@ const welcomeCat = (function(){
     shown = name;
     el.dataset.pose = name;
   }
-  /** Sets every leg for the moment `g` (0..1) of the step. */
+  /** Sets every leg (and the body's little bob) for the moment `g` (0..1) of the step. */
   function poseLegs(g){
+    const rad = Math.PI / 180;
     LEGS.forEach((leg)=>{
       const r = RIG[leg.kind];
       const p = (g + leg.phase) % 1;
-      let angle, stretch;
+      const reach = Math.tan(r.swing * rad);
+      let angle, bend = 0;
       if(p < STANCE){
-        // paw on the ground: the leg sweeps from reaching forward to trailing behind
-        angle = r.swing * (1 - 2 * p / STANCE);
-        stretch = 1 / Math.cos(angle * Math.PI / 180);          // keeps the paw on the ground line
+        // paw on the ground: it travels back at a steady speed, the leg following it
+        angle = Math.atan(reach * (1 - 2 * p / STANCE)) / rad;
       } else {
-        // paw in the air: swings forward again, barely leaving the ground
+        // paw in the air: the lower leg folds, the paw is carried forward and set down softly
         const s = (p - STANCE) / (1 - STANCE);
-        angle = -r.swing + 2 * r.swing * (0.5 - 0.5 * Math.cos(Math.PI * s));
-        stretch = (1 / Math.cos(angle * Math.PI / 180)) * (1 - 0.045 * Math.sin(Math.PI * s));
+        const ease = s * s * (3 - 2 * s);
+        angle = Math.atan(reach * (2 * ease - 1)) / rad;
+        bend = -r.bend * Math.pow(Math.sin(Math.PI * s), 1.3);
       }
+      // the leg lengthens a touch when slanted so a standing paw stays on the ground line
+      const stretch = 1 / Math.cos(angle * rad);
       leg.el.style.transform = 'rotate(' + angle.toFixed(2) + 'deg) scaleY(' + stretch.toFixed(4) + ')';
+      leg.low.style.transform = 'rotate(' + bend.toFixed(2) + 'deg)';
     });
+    if(catBody){
+      // shoulders and hips rise and fall twice per step, like a real walk
+      const bob = Math.sin(g * 4 * Math.PI);
+      catBody.style.transform = 'translateY(' + (bob * 0.35).toFixed(3) + '%) rotate(' + (Math.sin(g * 2 * Math.PI) * 0.5).toFixed(3) + 'deg)';
+    }
   }
 
   function pickTarget(){
@@ -384,10 +396,10 @@ const welcomeCat = (function(){
     x = Math.min(b.max, Math.max(b.min, x));
     let lift = 0, tilt = 0;
     if(state === 'walk'){
-      const speed = isMobile() ? 42 : 66;
+      const speed = isMobile() ? 32 : 48;
       x += dir * speed * dt;
       // one full step moves the cat by exactly the distance a paw travels on the ground, so paws do not slide
-      const stridePx = 2 * RIG.front.len * Math.sin(RIG.front.swing * Math.PI / 180) * width() / 1500;
+      const stridePx = 2 * RIG.front.len * Math.tan(RIG.front.swing * Math.PI / 180) * width() / 1500;
       phase = (phase + (speed * dt) / (stridePx / STANCE)) % 1;
       poseLegs(phase);
       if((dir < 0 && x <= targetX) || (dir > 0 && x >= targetX)){ x = targetX; rest(now); }
@@ -432,10 +444,17 @@ const welcomeCat = (function(){
       body.alt = ''; body.draggable = false; body.className = 'cat-body'; body.src = SRC('walk-body');
       LEGS.forEach((leg)=>{
         const r = RIG[leg.kind];
-        const i = document.createElement('img');
-        i.alt = ''; i.draggable = false;
+        // a leg is two copies of one picture: the part above the knee and the part below it, which can fold
+        const i = document.createElement('div');
         i.className = 'cat-leg' + (leg.far ? ' cat-leg--far' : '');
-        i.src = SRC('leg-' + leg.kind);
+        const up = document.createElement('img');
+        up.alt = ''; up.draggable = false; up.className = 'cat-leg-up'; up.src = SRC('leg-' + leg.kind);
+        const low = document.createElement('img');
+        low.alt = ''; low.draggable = false; low.className = 'cat-leg-low'; low.src = SRC('leg-' + leg.kind);
+        low.style.transformOrigin = r.kneeX + '% ' + KNEE_Y + '%';
+        i.appendChild(low);
+        i.appendChild(up);
+        leg.low = low;
         i.style.left = ((r.left + (leg.far ? 16 : 0)) / 15) + '%';
         i.style.top = (r.top / 9) + '%';
         i.style.width = (r.w / 15) + '%';
@@ -447,6 +466,7 @@ const welcomeCat = (function(){
       puppet.appendChild(body);
       LEGS.filter((l)=> !l.far).forEach((l)=> puppet.appendChild(l.el));
       el.appendChild(puppet);
+      catBody = body;
       frames.walk = puppet;
       poseLegs(0);
       preloaded = true;
