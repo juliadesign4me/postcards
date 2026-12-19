@@ -87,37 +87,3 @@
 .postcard-card.postcard-card--modern.postcard-card--xmas-old .pc-stamp-slot--back img{
   object-fit:contain;
 }
-
-/* Gouache: dark toothed frame, painted gouache paper inside on the back. */
-.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-back-paper{
-  position:absolute;
-  left:32px;
-  top:32px;
-  width:762px;
-  height:508px;
-  object-fit:cover;
-  border-radius:12px;
-  z-index:2;
-}
-.postcard-card.postcard-card--modern.postcard-card--xmas-gouache.postcard-card--back .pc-back-inner{
-  border-color:transparent;
-}
-.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-back-divider{
-  background:rgba(0,0,0,0.16);
-}
-.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-sticker-slot--empty{
-  border-color:rgba(0,0,0,0.16);
-}
-.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-field label{
-  color:#282828;
-}
-.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-field .pc-handwriting{
-  color:#1b1b1b;
-}
-.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-field .pc-line,
-.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-message-lines .pc-line{
-  background:rgba(0,0,0,0.16);
-}
-.postcard-card.postcard-card--modern.postcard-card--xmas-gouache .pc-message-text{
-  color:#1b1b1b;
-}

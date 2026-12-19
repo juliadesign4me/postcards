@@ -197,7 +197,7 @@ const PostcardCard = (() => {
   const XMAS_BACK_TITLE_COLOR = {
     'xmas-old': '#76181a',
     'xmas-modern': '#ffffff',
-    'xmas-gouache': '#0c0c0c',
+    'xmas-gouache': '#ffffff',
   };
   /** Painted paper inside the dark frame on the back (Gouache). */
   const BACK_PAPER = { x: 32, y: 32, w: 762, h: 508, radius: 12 };

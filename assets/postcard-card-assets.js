@@ -99,7 +99,6 @@ import xmasModernStickerStocking from './postcards/xmas-modern/sticker-stocking.
 import xmasModernStickerChampagne from './postcards/xmas-modern/sticker-champagne.png';
 import xmasModernStickerMitten from './postcards/xmas-modern/sticker-mitten.png';
 import xmasModernStickerCandle from './postcards/xmas-modern/sticker-candle.png';
-import xmasGouacheBackPaper from './postcards/xmas-gouache/back-paper.jpg';
 import xmasGouacheBg1 from './postcards/xmas-gouache/background-1.jpg';
 import xmasGouacheBg2 from './postcards/xmas-gouache/background-2.jpg';
 import xmasGouacheBg3 from './postcards/xmas-gouache/background-3.jpg';
@@ -162,7 +161,7 @@ export const CARD_ASSETS = {
     vintage: [vintageStampBack, createStampBack2],
     'xmas-old': [xmasPostmarkBlack, xmasPostmarkWhite],
     'xmas-modern': [xmasPostmarkWhite, xmasPostmarkBlack],
-    'xmas-gouache': [xmasPostmarkBlack, xmasPostmarkWhite],
+    'xmas-gouache': [xmasPostmarkWhite, xmasPostmarkBlack],
   },
   ghostStampFront: createStampPreview,
   ghostStampBack: createStampBackGhost,
@@ -279,7 +278,6 @@ export const CARD_ASSETS = {
       frontFrame: modernFrontFrame,
       frontFrameEmpty: modernFrontFrameEmpty,
       backFrame: modernBackFrame,
-      backPaper: xmasGouacheBackPaper,
       uploadIcon: modernUploadIcon,
       postageFrame: modernPostageFrame,
     },
