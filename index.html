@@ -339,24 +339,11 @@ const editionButtons = document.querySelectorAll('.welcome-edition-btn');
 const welcomeCat = (function(){
   const el = document.getElementById('welcomeCat');
   const SRC = (name)=> 'assets/welcome/shared/xmas-cat/' + name + '.png';
-  /* Walking is a cut-out puppet: the body is one picture and each of the four legs is its own layer
-     that swings from the shoulder / hip, in the order a real cat walks. Numbers are in the 1500x900 sprite box. */
-  const RIG = {
-    front: { left: 333, top: 539, w: 109, h: 304, ox: 48.6, oy: 20, len: 243, swing: 15, kneeX: 59.6, bend: 34 },
-    hind:  { left: 645, top: 527, w: 134, h: 316, ox: 49.9, oy: 20, len: 253, swing: 14, kneeX: 57.5, bend: 28 },
-  };
-  const KNEE_Y = 60;                         // the lower leg folds at 60% of the leg's height
-  const STANCE = 0.62;                       // share of the step during which a paw is on the ground
-  // lateral-sequence walk: near hind, near front, far hind, far front
-  const LEGS = [
-    { kind: 'front', far: true,  phase: 0.75 },
-    { kind: 'hind',  far: true,  phase: 0.5 },
-    { kind: 'front', far: false, phase: 0.25 },
-    { kind: 'hind',  far: false, phase: 0 },
-  ];
+  /* Walking is a 24-frame loop cut from a video of this cat (one stride per loop),
+     packed into one strip; a planted paw travels 379 sprite-px per second, so the cat moves at that pace. */
+  const WALK_FRAMES = 24, WALK_FPS = 24, WALK_PX_PER_S = 379;
   const POSES = ['hunt', 'jump', 'sleep'];
   const frames = {};
-  let catBody = null;
   let shown = null;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let running = false, raf = 0, last = 0, preloaded = false;
@@ -383,34 +370,9 @@ const welcomeCat = (function(){
     shown = name;
     el.dataset.pose = name;
   }
-  /** Sets every leg (and the body's little bob) for the moment `g` (0..1) of the step. */
-  function poseLegs(g){
-    const rad = Math.PI / 180;
-    LEGS.forEach((leg)=>{
-      const r = RIG[leg.kind];
-      const p = (g + leg.phase) % 1;
-      const reach = Math.tan(r.swing * rad);
-      let angle, bend = 0;
-      if(p < STANCE){
-        // paw on the ground: it travels back at a steady speed, the leg following it
-        angle = Math.atan(reach * (1 - 2 * p / STANCE)) / rad;
-      } else {
-        // paw in the air: the lower leg folds, the paw is carried forward and set down softly
-        const s = (p - STANCE) / (1 - STANCE);
-        const ease = s * s * (3 - 2 * s);
-        angle = Math.atan(reach * (2 * ease - 1)) / rad;
-        bend = -r.bend * Math.pow(Math.sin(Math.PI * s), 1.3);
-      }
-      // the leg lengthens a touch when slanted so a standing paw stays on the ground line
-      const stretch = 1 / Math.cos(angle * rad);
-      leg.el.style.transform = 'rotate(' + angle.toFixed(2) + 'deg) scaleY(' + stretch.toFixed(4) + ')';
-      leg.low.style.transform = 'rotate(' + bend.toFixed(2) + 'deg)';
-    });
-    if(catBody){
-      // shoulders and hips rise and fall twice per step, like a real walk
-      const bob = Math.sin(g * 4 * Math.PI);
-      catBody.style.transform = 'translateY(' + (bob * 0.35).toFixed(3) + '%) rotate(' + (Math.sin(g * 2 * Math.PI) * 0.5).toFixed(3) + 'deg)';
-    }
+  let walkEl = null;
+  function walkFrame(n){
+    if(walkEl) walkEl.style.backgroundPosition = (n * 100 / (WALK_FRAMES - 1)).toFixed(4) + '% 0';
   }
 
   function pickTarget(){
@@ -452,12 +414,11 @@ const welcomeCat = (function(){
     x = Math.min(b.max, Math.max(b.min, x));
     let lift = 0, tilt = 0;
     if(state === 'walk'){
-      const speed = isMobile() ? 32 : 48;
+      const speed = WALK_PX_PER_S * width() / 1500;   // paws do not slide
       x += dir * speed * dt;
       // one full step moves the cat by exactly the distance a paw travels on the ground, so paws do not slide
-      const stridePx = 2 * RIG.front.len * Math.tan(RIG.front.swing * Math.PI / 180) * width() / 1500;
-      phase = (phase + (speed * dt) / (stridePx / STANCE)) % 1;
-      poseLegs(phase);
+      phase = (phase + dt * WALK_FPS) % WALK_FRAMES;
+      walkFrame(Math.floor(phase));
       if((dir < 0 && x <= targetX) || (dir > 0 && x >= targetX)){ x = targetX; rest(now); }
     } else if(state === 'hunt'){
       tilt = Math.sin(now / 60) * 0.6;            // little wiggle before the pounce
@@ -493,38 +454,13 @@ const welcomeCat = (function(){
         el.appendChild(i);
         frames[name] = i;
       });
-      // the walking puppet: far legs, body, near legs
-      const puppet = document.createElement('div');
-      puppet.className = 'cat-puppet';
-      const body = document.createElement('img');
-      body.alt = ''; body.draggable = false; body.className = 'cat-body'; body.src = SRC('walk-body');
-      LEGS.forEach((leg)=>{
-        const r = RIG[leg.kind];
-        // a leg is two copies of one picture: the part above the knee and the part below it, which can fold
-        const i = document.createElement('div');
-        i.className = 'cat-leg' + (leg.far ? ' cat-leg--far' : '');
-        const up = document.createElement('img');
-        up.alt = ''; up.draggable = false; up.className = 'cat-leg-up'; up.src = SRC('leg-' + leg.kind);
-        const low = document.createElement('img');
-        low.alt = ''; low.draggable = false; low.className = 'cat-leg-low'; low.src = SRC('leg-' + leg.kind);
-        low.style.transformOrigin = r.kneeX + '% ' + KNEE_Y + '%';
-        i.appendChild(low);
-        i.appendChild(up);
-        leg.low = low;
-        i.style.left = ((r.left + (leg.far ? 16 : 0)) / 15) + '%';
-        i.style.top = (r.top / 9) + '%';
-        i.style.width = (r.w / 15) + '%';
-        i.style.height = (r.h / 9) + '%';
-        i.style.transformOrigin = r.ox + '% ' + r.oy + '%';
-        leg.el = i;
-      });
-      LEGS.filter((l)=> l.far).forEach((l)=> puppet.appendChild(l.el));
-      puppet.appendChild(body);
-      LEGS.filter((l)=> !l.far).forEach((l)=> puppet.appendChild(l.el));
-      el.appendChild(puppet);
-      catBody = body;
-      frames.walk = puppet;
-      poseLegs(0);
+      // the walk: one element showing one frame of the strip at a time
+      walkEl = document.createElement('div');
+      walkEl.className = 'cat-walk';
+      walkEl.style.backgroundImage = 'url(' + SRC('walk-strip').replace('.png', '.webp') + ')';
+      el.appendChild(walkEl);
+      frames.walk = walkEl;
+      walkFrame(0);
       preloaded = true;
     }
     running = true;

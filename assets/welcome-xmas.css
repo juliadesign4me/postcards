@@ -72,7 +72,7 @@
 }
 .welcome-cat.is-on{display:block;}
 .welcome-cat > img,
-.welcome-cat > .cat-puppet{
+.welcome-cat > .cat-walk{
   position:absolute;
   inset:0;
   display:block;
@@ -84,19 +84,11 @@
   user-select:none;
   -webkit-user-drag:none;
 }
-.welcome-cat > .is-shown{opacity:1;}
-.cat-puppet img{
-  position:absolute;
-  display:block;
-  user-select:none;
-  -webkit-user-drag:none;
+.welcome-cat > .cat-walk{
+  background-repeat:no-repeat;
+  background-size:2400% 100%;
 }
-.cat-puppet .cat-body{inset:0;width:100%;height:100%;transform-origin:50% 60%;will-change:transform;}
-.cat-puppet .cat-leg{position:absolute;will-change:transform;}
-.cat-puppet .cat-leg img{inset:0;width:100%;height:100%;will-change:transform;}
-/* upper part: everything above the knee; lower part: everything below it (they overlap a little at the knee) */
-.cat-puppet .cat-leg-up{clip-path:inset(0 0 37% 0);}
-.cat-puppet .cat-leg-low{clip-path:inset(56% 0 0 0);}
+.welcome-cat > .is-shown{opacity:1;}
 .cat-puppet .cat-leg--far{filter:brightness(.8);}
 
 /* Christmas tree on the left (home page, Christmas edition); placed by a small script in index.html */
