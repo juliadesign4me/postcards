@@ -289,11 +289,30 @@ styleButtons.forEach(btn=>{
     dot.className = 'welcome-tree-light';
     dot.style.left = x + '%';
     dot.style.top = y + '%';
-    // pseudo-random but stable timing, so neighbours never blink together
-    dot.style.animationDuration = (1.1 + ((i * 37) % 17) / 10).toFixed(2) + 's';
-    dot.style.animationDelay = (-((i * 53) % 23) / 10).toFixed(2) + 's';
+    dot.dataset.odd = String(i % 2);              // every other light along the garland
+    dot.style.transitionDuration = (0.25 + Math.random() * 0.35).toFixed(2) + 's';
     tree.appendChild(dot);
   });
+
+  // Every other light is lit, then the two halves swap, at an uneven random pace;
+  // now and then a single light flickers on its own.
+  const dots = Array.from(tree.querySelectorAll('.welcome-tree-light'));
+  let litOdd = 0;
+  function swap(){
+    litOdd = 1 - litOdd;
+    dots.forEach((d)=>{
+      const on = Number(d.dataset.odd) === litOdd;
+      // a short random lag per light so the swap ripples instead of switching all at once
+      window.setTimeout(()=> d.classList.toggle('is-lit', on), Math.random() * 180);
+    });
+    if(Math.random() < 0.6){
+      const d = dots[Math.floor(Math.random() * dots.length)];
+      window.setTimeout(()=> d.classList.toggle('is-lit'), 250 + Math.random() * 300);
+    }
+    window.setTimeout(swap, 550 + Math.random() * 900);
+  }
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches) swap();
+  else dots.forEach((d)=> d.classList.add('is-lit'));
 
   // The tree stands on the same floor as the cat: bottom edge of the frame, just right of the Patreon link.
   // On phones it sits beside the heading instead.
@@ -303,18 +322,19 @@ styleButtons.forEach(btn=>{
     const stage = welcomeStage.getBoundingClientRect();
     if(mobile){
       const h = heading.getBoundingClientRect();
-      tree.style.width = '98px';
-      tree.style.left = Math.round(Math.min(window.innerWidth, stage.right) - 104) + 'px';
+      tree.style.width = '113px';
+      tree.style.left = Math.round(Math.min(window.innerWidth, stage.right) - 118) + 'px';
       tree.style.top = Math.round(h.top - 8) + 'px';
       tree.style.bottom = 'auto';
       return;
     }
     const scale = stage.width / DESIGN_W || 1;
     // bottom-left corner of the frame, in the empty margin to the left of the text column
-    tree.style.width = Math.round(200 * scale) + 'px';
+    tree.style.width = Math.round(230 * scale) + 'px';
     tree.style.left = (frameBg.getInset() + Math.round(26 * scale)) + 'px';
     tree.style.top = 'auto';
-    tree.style.bottom = (frameBg.getInset() + 12) + 'px';
+    // trunk stands right on the bottom edge of the frame
+    tree.style.bottom = (frameBg.getInset() - 6) + 'px';
   }
   window.welcomeTreePlace = place;
   ['resize', 'orientationchange', 'load'].forEach((ev)=> window.addEventListener(ev, ()=> requestAnimationFrame(place)));
