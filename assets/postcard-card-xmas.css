@@ -33,3 +33,11 @@
 .postcard-card--xmas-old.postcard-card--front .pc-photo{
   border-radius:3px;
 }
+
+/* One-line caption (Modern): centred across the picture. */
+.postcard-card.postcard-card--modern.postcard-card--front .pc-front-title.pc-xmas-title--single{
+  left:32px;
+  width:762px;
+  text-align:center;
+  white-space:nowrap;
+}

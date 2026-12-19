@@ -168,8 +168,8 @@ const PostcardCard = (() => {
       { id: 'oleo', label: 'Oleo Script', family: '"Oleo Script Swash Caps", cursive', weight: 700, size: 68, lineHeight: 68, backSize: 34 },
     ],
     'xmas-modern': [
-      { id: 'rainbow', label: 'Handwritten', family: '"Over the Rainbow", cursive', weight: 400, size: 68, lineHeight: 77, backSize: 34, lowercase: true },
-      { id: 'fredericka', label: 'Chalk', family: '"Fredericka the Great", serif', weight: 400, size: 75, lineHeight: 77, backSize: 36 },
+      { id: 'rainbow', label: 'Handwritten', family: '"Over the Rainbow", cursive', weight: 400, size: 68, lineHeight: 77, backSize: 34, lowercase: true, singleLine: true },
+      { id: 'fredericka', label: 'Chalk', family: '"Fredericka the Great", serif', weight: 400, size: 75, lineHeight: 77, backSize: 36, singleLine: true },
     ],
     'xmas-gouache': [
       {
@@ -249,6 +249,38 @@ const PostcardCard = (() => {
     el.style.fontSize = size + 'px';
     el.style.lineHeight = lh + 'px';
     if (side === 'front') el.style.top = xmasFrontTitleTop(spec) + 'px';
+  }
+
+  /* --- one-line caption (Modern): "Merry Christmas" centred under the drawing --- */
+  const XMAS_SINGLE_MAX_WIDTH = 690;
+
+  function xmasSingleLine(spec, t) {
+    const text = [t.line1, t.line2].filter(Boolean).join(' ');
+    return { text: xmasCase(spec, text), isHint: t.isHint1 };
+  }
+
+  let xmasMeasureCtx;
+  /** Font size at which the caption fits the card width (never larger than the style's size). */
+  function xmasSingleLineSize(spec, text) {
+    if (typeof document === 'undefined') return spec.size;
+    if (!xmasMeasureCtx) xmasMeasureCtx = document.createElement('canvas').getContext('2d');
+    xmasMeasureCtx.font = canvasFont(spec, spec.size);
+    const width = xmasMeasureCtx.measureText(text).width;
+    return width > XMAS_SINGLE_MAX_WIDTH ? spec.size * XMAS_SINGLE_MAX_WIDTH / width : spec.size;
+  }
+
+  function applyXmasSingleLine(el, spec, t) {
+    const line = xmasSingleLine(spec, t);
+    const size = xmasSingleLineSize(spec, line.text);
+    const lh = spec.lineHeight * size / spec.size;
+    el.innerHTML = '<span class="pc-title-line1' + (line.isHint ? ' pc-line-hint' : '') + '">' + escapeHtml(line.text) + '</span>';
+    el.classList.add('pc-xmas-title', 'pc-xmas-title--single');
+    el.style.fontFamily = spec.family;
+    el.style.fontWeight = String(spec.weight);
+    el.style.fontStretch = spec.stretch || 'normal';
+    el.style.fontSize = size.toFixed(2) + 'px';
+    el.style.lineHeight = lh.toFixed(2) + 'px';
+    el.style.top = (XMAS_TITLE_BOTTOM - lh).toFixed(2) + 'px';
   }
 
   function canvasFont(spec, px) {
@@ -622,8 +654,12 @@ const PostcardCard = (() => {
     title.style.color = frontTitleColor;
     if (style.xmas) {
       const spec = xmasTitleSpec(style.id, data);
-      title.innerHTML = xmasTitleHtml(spec, t);
-      applyXmasTitleStyle(title, spec, 'front');
+      if (spec.singleLine) {
+        applyXmasSingleLine(title, spec, t);
+      } else {
+        title.innerHTML = xmasTitleHtml(spec, t);
+        applyXmasTitleStyle(title, spec, 'front');
+      }
     }
     if (style.id === 'retro70' || style.id === 'vintage') {
       title.style.setProperty('--pc-front-title-color', frontTitleColor);
@@ -936,6 +972,20 @@ const PostcardCard = (() => {
 
     if (isXmasStyle(styleId)) {
       const full = xmasTitleSpec(styleId, data);
+      if (side === 'front' && full.singleLine) {
+        const line = xmasSingleLine(full, t);
+        const size = xmasSingleLineSize(full, line.text);
+        const lh = full.lineHeight * size / full.size;
+        const top = XMAS_TITLE_BOTTOM - lh;
+        ctx.font = canvasFont(full, size * k);
+        ctx.fillStyle = resolveFrontTitleColor(styleId, data);
+        ctx.textBaseline = 'alphabetic';
+        ctx.textAlign = 'center';
+        ctx.globalAlpha = line.isHint ? hintOpacity : 1;
+        ctx.fillText(line.text, (W / 2) * k, (top + (lh - size) / 2 + size * 0.8) * k);
+        ctx.restore();
+        return;
+      }
       const spec = side === 'front' ? full : Object.assign({}, full, { initial: null });
       const scale = k * (side === 'front' ? 1 : full.backSize / full.size);
       const lh = full.lineHeight * scale;
