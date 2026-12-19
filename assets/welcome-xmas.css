@@ -98,3 +98,40 @@
 .cat-puppet .cat-leg-up{clip-path:inset(0 0 37% 0);}
 .cat-puppet .cat-leg-low{clip-path:inset(56% 0 0 0);}
 .cat-puppet .cat-leg--far{filter:brightness(.8);}
+
+/* Christmas tree on the left (home page, Christmas edition); placed by a small script in index.html */
+.welcome-tree{
+  position:fixed;
+  left:300px;
+  bottom:44px;
+  width:190px;
+  aspect-ratio:864 / 1152;
+  z-index:5;
+  pointer-events:none;
+  display:none;
+}
+.welcome-tree.is-on{display:block;}
+.welcome-tree img{
+  display:block;
+  width:100%;
+  height:100%;
+  user-select:none;
+  -webkit-user-drag:none;
+}
+.welcome-tree-light{
+  position:absolute;
+  width:3.2%;
+  aspect-ratio:1;
+  margin:-1.6% 0 0 -1.6%;
+  border-radius:50%;
+  background:#fff3b0;
+  box-shadow:0 0 5px 2px rgba(255,214,90,.95), 0 0 12px 5px rgba(255,190,60,.55);
+  animation:welcome-tree-twinkle 1.6s ease-in-out infinite;
+}
+@keyframes welcome-tree-twinkle{
+  0%,100%{opacity:.12;transform:scale(.7);}
+  45%,60%{opacity:1;transform:scale(1.15);}
+}
+@media (prefers-reduced-motion:reduce){
+  .welcome-tree-light{animation:none;opacity:.8;}
+}

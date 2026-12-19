@@ -34,6 +34,9 @@
 </div>
 
 <div class="welcome-cat" id="welcomeCat" aria-hidden="true"></div>
+<div class="welcome-tree" id="welcomeTree" aria-hidden="true">
+  <img src="assets/welcome/shared/xmas-tree.png" alt="" draggable="false">
+</div>
 
 <div class="welcome-page frame-page" id="welcomePage" data-style="modern" data-edition="regular">
   <div class="welcome-stage-wrap" id="welcomeStageWrap">
@@ -275,6 +278,49 @@ styleButtons.forEach(btn=>{
   btn.addEventListener('click', ()=> setStyle(btn.dataset.style));
 });
 
+/* Christmas tree (home page, Christmas edition): the yellow garland lights twinkle, each at its own pace */
+(function(){
+  const tree = document.getElementById('welcomeTree');
+  if(!tree) return;
+  // light positions in % of the tree picture
+  const LIGHTS = [[44.3,19.2],[46.9,21.3],[50.1,22.9],[53.7,24.0],[57.4,24.2],[59.3,26.4],[56.4,28.4],[53.0,30.3],[49.4,31.9],[45.4,33.1],[41.2,33.9],[37.3,34.1],[35.2,36.5],[37.6,38.4],[40.7,40.0],[44.1,41.4],[47.5,42.6],[51.3,43.6],[55.4,44.4],[59.3,44.9],[63.9,44.8],[67.1,46.0],[64.0,48.3],[61.1,50.1],[57.5,51.6],[54.5,53.0],[50.6,54.2],[46.6,55.3],[42.4,56.1],[27.7,56.4],[38.2,56.7],[33.7,56.9],[30.8,59.2],[34.4,61.4],[38.2,63.0],[42.2,64.4],[46.5,65.6],[76.5,65.8],[50.9,66.5],[71.3,67.0],[55.1,67.2],[58.4,67.4],[62.7,67.7],[66.8,67.6],[73.7,69.2],[70.5,71.8],[66.9,74.0],[63.2,75.9],[59.3,77.4],[18.2,78.8],[55.2,78.8],[50.7,79.9],[22.3,80.4],[46.6,80.7],[27.0,81.2],[42.0,81.2],[37.3,81.5],[32.4,81.7]];
+  LIGHTS.forEach(([x, y], i)=>{
+    const dot = document.createElement('span');
+    dot.className = 'welcome-tree-light';
+    dot.style.left = x + '%';
+    dot.style.top = y + '%';
+    // pseudo-random but stable timing, so neighbours never blink together
+    dot.style.animationDuration = (1.1 + ((i * 37) % 17) / 10).toFixed(2) + 's';
+    dot.style.animationDelay = (-((i * 53) % 23) / 10).toFixed(2) + 's';
+    tree.appendChild(dot);
+  });
+
+  // The tree stands on the same floor as the cat: bottom edge of the frame, just right of the Patreon link.
+  // On phones it sits beside the heading instead.
+  const heading = document.querySelector('.welcome-heading');
+  function place(){
+    const mobile = window.matchMedia('(max-width:900px)').matches;
+    const stage = welcomeStage.getBoundingClientRect();
+    if(mobile){
+      const h = heading.getBoundingClientRect();
+      tree.style.width = '98px';
+      tree.style.left = Math.round(Math.min(window.innerWidth, stage.right) - 104) + 'px';
+      tree.style.top = Math.round(h.top - 8) + 'px';
+      tree.style.bottom = 'auto';
+      return;
+    }
+    const scale = stage.width / DESIGN_W || 1;
+    // bottom-left corner of the frame, in the empty margin to the left of the text column
+    tree.style.width = Math.round(200 * scale) + 'px';
+    tree.style.left = (frameBg.getInset() + Math.round(26 * scale)) + 'px';
+    tree.style.top = 'auto';
+    tree.style.bottom = (frameBg.getInset() + 12) + 'px';
+  }
+  window.welcomeTreePlace = place;
+  ['resize', 'orientationchange', 'load'].forEach((ev)=> window.addEventListener(ev, ()=> requestAnimationFrame(place)));
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+})();
+
 /* Regular / Christmas edition */
 const editionButtons = document.querySelectorAll('.welcome-edition-btn');
 
@@ -501,6 +547,8 @@ const welcomeCat = (function(){
 function syncEdition(style){
   const edition = EDITION_OF(style);
   if(edition === 'xmas') welcomeCat.start(); else welcomeCat.stop();
+  document.getElementById('welcomeTree').classList.toggle('is-on', edition === 'xmas');
+  if(window.welcomeTreePlace) requestAnimationFrame(window.welcomeTreePlace);
   lastStyleByEdition[edition] = style;
   welcomePage.dataset.edition = edition;
   editionButtons.forEach(btn=>{
