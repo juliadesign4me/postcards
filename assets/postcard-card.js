@@ -165,11 +165,11 @@ const PostcardCard = (() => {
   /** Title fonts a Christmas style offers; the first one is its default. */
   const XMAS_TITLE_FONTS = {
     'xmas-old': [
-      { id: 'oleo', label: 'Oleo Script', family: '"Oleo Script Swash Caps", cursive', weight: 700, size: 62, lineHeight: 62, backSize: 34 },
+      { id: 'oleo', label: 'Oleo Script', family: '"Oleo Script Swash Caps", cursive', weight: 700, size: 68, lineHeight: 68, backSize: 34 },
     ],
     'xmas-modern': [
-      { id: 'rainbow', label: 'Handwritten', family: '"Over the Rainbow", cursive', weight: 400, size: 62, lineHeight: 70, backSize: 34, lowercase: true },
-      { id: 'fredericka', label: 'Chalk', family: '"Fredericka the Great", serif', weight: 400, size: 68, lineHeight: 70, backSize: 36 },
+      { id: 'rainbow', label: 'Handwritten', family: '"Over the Rainbow", cursive', weight: 400, size: 68, lineHeight: 77, backSize: 34, lowercase: true },
+      { id: 'fredericka', label: 'Chalk', family: '"Fredericka the Great", serif', weight: 400, size: 75, lineHeight: 77, backSize: 36 },
     ],
     'xmas-gouache': [
       {
