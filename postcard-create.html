@@ -1923,6 +1923,14 @@ function getPreviewScale(){
 }
 
 function runFlipAnimation(toBack){
+  // Plain swap: the card changes side instantly, no flip animation.
+  cardFlip.classList.remove('is-flipping', 'show-front', 'show-back');
+  cardFlip.classList.toggle('is-flipped', toBack);
+  cardFlip.style.transition = 'none';
+  cardFlip.style.transform = '';
+}
+
+function runFlipAnimation3D(toBack){
   const scale = getPreviewScale();
   const half = FLIP_MS / 2;
   cardFlip.classList.add('is-flipping', toBack ? 'show-front' : 'show-back');
