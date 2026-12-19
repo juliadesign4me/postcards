@@ -169,7 +169,6 @@ const PostcardCard = (() => {
     ],
     'xmas-modern': [
       { id: 'rainbow', label: 'Handwritten', family: '"Over the Rainbow", cursive', weight: 400, size: 68, lineHeight: 77, backSize: 34, lowercase: true, singleLine: true },
-      { id: 'fredericka', label: 'Chalk', family: '"Fredericka the Great", serif', weight: 400, size: 75, lineHeight: 77, backSize: 36, singleLine: true },
     ],
     'xmas-gouache': [
       {
@@ -499,7 +498,6 @@ const PostcardCard = (() => {
         document.fonts.load('400 16px "Rye"'),
         document.fonts.load('700 62px "Oleo Script Swash Caps"'),
         document.fonts.load('400 62px "Over the Rainbow"'),
-        document.fonts.load('400 68px "Fredericka the Great"'),
         document.fonts.load('normal 400 extra-condensed 66px "Noto Serif Display"'),
       ];
       titleFontsReady = Promise.all(loads);
