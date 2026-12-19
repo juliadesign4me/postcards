@@ -283,10 +283,21 @@ const editionButtons = document.querySelectorAll('.welcome-edition-btn');
 const welcomeCat = (function(){
   const el = document.getElementById('welcomeCat');
   const SRC = (name)=> 'assets/welcome/shared/xmas-cat/' + name + '.png';
-  const WALK_FRAMES = ['walk-a', 'walk-b', 'walk-c', 'walk-d'];
-  // plain walk, every paw stays on the ground: the front pair steps out while the hind pair closes, then the other way round
-  const WALK = WALK_FRAMES;
-  const POSES = WALK_FRAMES.concat(['hunt', 'jump', 'sleep']);
+  /* Walking is a cut-out puppet: the body is one picture and each of the four legs is its own layer
+     that swings from the shoulder / hip, in the order a real cat walks. Numbers are in the 1500x900 sprite box. */
+  const RIG = {
+    front: { left: 333, top: 539, w: 109, h: 304, ox: 48.6, oy: 20, len: 243, swing: 20 },
+    hind:  { left: 645, top: 527, w: 134, h: 316, ox: 49.9, oy: 20, len: 253, swing: 18 },
+  };
+  const STANCE = 0.65;                       // share of the step during which a paw is on the ground
+  // lateral-sequence walk: near hind, near front, far hind, far front
+  const LEGS = [
+    { kind: 'front', far: true,  phase: 0.75 },
+    { kind: 'hind',  far: true,  phase: 0.5 },
+    { kind: 'front', far: false, phase: 0.25 },
+    { kind: 'hind',  far: false, phase: 0 },
+  ];
+  const POSES = ['hunt', 'jump', 'sleep'];
   const frames = {};
   let shown = null;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -314,6 +325,26 @@ const welcomeCat = (function(){
     shown = name;
     el.dataset.pose = name;
   }
+  /** Sets every leg for the moment `g` (0..1) of the step. */
+  function poseLegs(g){
+    LEGS.forEach((leg)=>{
+      const r = RIG[leg.kind];
+      const p = (g + leg.phase) % 1;
+      let angle, stretch;
+      if(p < STANCE){
+        // paw on the ground: the leg sweeps from reaching forward to trailing behind
+        angle = r.swing * (1 - 2 * p / STANCE);
+        stretch = 1 / Math.cos(angle * Math.PI / 180);          // keeps the paw on the ground line
+      } else {
+        // paw in the air: swings forward again, barely leaving the ground
+        const s = (p - STANCE) / (1 - STANCE);
+        angle = -r.swing + 2 * r.swing * (0.5 - 0.5 * Math.cos(Math.PI * s));
+        stretch = (1 / Math.cos(angle * Math.PI / 180)) * (1 - 0.045 * Math.sin(Math.PI * s));
+      }
+      leg.el.style.transform = 'rotate(' + angle.toFixed(2) + 'deg) scaleY(' + stretch.toFixed(4) + ')';
+    });
+  }
+
   function pickTarget(){
     const b = bounds();
     const span = b.max - b.min;
@@ -330,8 +361,7 @@ const welcomeCat = (function(){
   }
   function startWalk(now){
     state = 'walk';
-    phase = 0;
-    setPose(WALK[0]);
+    setPose('walk');
     pickTarget();
   }
   function rest(now){
@@ -356,8 +386,10 @@ const welcomeCat = (function(){
     if(state === 'walk'){
       const speed = isMobile() ? 42 : 66;
       x += dir * speed * dt;
-      phase += dt / 0.24;                         // each walk frame is held for 0.24 s
-      setPose(WALK[Math.floor(phase) % WALK.length]);
+      // one full step moves the cat by exactly the distance a paw travels on the ground, so paws do not slide
+      const stridePx = 2 * RIG.front.len * Math.sin(RIG.front.swing * Math.PI / 180) * width() / 1500;
+      phase = (phase + (speed * dt) / (stridePx / STANCE)) % 1;
+      poseLegs(phase);
       if((dir < 0 && x <= targetX) || (dir > 0 && x >= targetX)){ x = targetX; rest(now); }
     } else if(state === 'hunt'){
       tilt = Math.sin(now / 60) * 0.6;            // little wiggle before the pounce
@@ -393,6 +425,30 @@ const welcomeCat = (function(){
         el.appendChild(i);
         frames[name] = i;
       });
+      // the walking puppet: far legs, body, near legs
+      const puppet = document.createElement('div');
+      puppet.className = 'cat-puppet';
+      const body = document.createElement('img');
+      body.alt = ''; body.draggable = false; body.className = 'cat-body'; body.src = SRC('walk-body');
+      LEGS.forEach((leg)=>{
+        const r = RIG[leg.kind];
+        const i = document.createElement('img');
+        i.alt = ''; i.draggable = false;
+        i.className = 'cat-leg' + (leg.far ? ' cat-leg--far' : '');
+        i.src = SRC('leg-' + leg.kind);
+        i.style.left = ((r.left + (leg.far ? 16 : 0)) / 15) + '%';
+        i.style.top = (r.top / 9) + '%';
+        i.style.width = (r.w / 15) + '%';
+        i.style.height = (r.h / 9) + '%';
+        i.style.transformOrigin = r.ox + '% ' + r.oy + '%';
+        leg.el = i;
+      });
+      LEGS.filter((l)=> l.far).forEach((l)=> puppet.appendChild(l.el));
+      puppet.appendChild(body);
+      LEGS.filter((l)=> !l.far).forEach((l)=> puppet.appendChild(l.el));
+      el.appendChild(puppet);
+      frames.walk = puppet;
+      poseLegs(0);
       preloaded = true;
     }
     running = true;
