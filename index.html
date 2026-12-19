@@ -283,9 +283,9 @@ const editionButtons = document.querySelectorAll('.welcome-edition-btn');
 const welcomeCat = (function(){
   const el = document.getElementById('welcomeCat');
   const SRC = (name)=> 'assets/welcome/shared/xmas-cat/' + name + '.png';
-  const WALK_FRAMES = ['walk-a', 'walk-b', 'walk-c'];
-  // plain walk, every paw stays on the ground: legs apart, legs together, legs apart, legs together
-  const WALK = ['walk-a', 'walk-b', 'walk-c', 'walk-b'];
+  const WALK_FRAMES = ['walk-a', 'walk-b', 'walk-c', 'walk-d'];
+  // plain walk, every paw stays on the ground: the front pair steps out while the hind pair closes, then the other way round
+  const WALK = WALK_FRAMES;
   const POSES = WALK_FRAMES.concat(['hunt', 'jump', 'sleep']);
   const frames = {};
   let shown = null;
@@ -356,7 +356,7 @@ const welcomeCat = (function(){
     if(state === 'walk'){
       const speed = isMobile() ? 42 : 66;
       x += dir * speed * dt;
-      phase += dt / 0.2;                          // each walk frame is held for 0.2 s
+      phase += dt / 0.24;                         // each walk frame is held for 0.24 s
       setPose(WALK[Math.floor(phase) % WALK.length]);
       if((dir < 0 && x <= targetX) || (dir > 0 && x >= targetX)){ x = targetX; rest(now); }
     } else if(state === 'hunt'){
