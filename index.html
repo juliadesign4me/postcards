@@ -290,28 +290,18 @@ styleButtons.forEach(btn=>{
     dot.style.left = x + '%';
     dot.style.top = y + '%';
     dot.dataset.odd = String(i % 2);              // every other light along the garland
-    dot.style.transitionDuration = (0.25 + Math.random() * 0.35).toFixed(2) + 's';
     tree.appendChild(dot);
   });
 
-  // Every other light is lit, then the two halves swap, at an uneven random pace;
-  // now and then a single light flickers on its own.
+  // Every other light glows, the rest dim; the two halves swap on a steady tick, like a clock.
   const dots = Array.from(tree.querySelectorAll('.welcome-tree-light'));
   let litOdd = 0;
   function swap(){
     litOdd = 1 - litOdd;
-    dots.forEach((d)=>{
-      const on = Number(d.dataset.odd) === litOdd;
-      // a short random lag per light so the swap ripples instead of switching all at once
-      window.setTimeout(()=> d.classList.toggle('is-lit', on), Math.random() * 180);
-    });
-    if(Math.random() < 0.6){
-      const d = dots[Math.floor(Math.random() * dots.length)];
-      window.setTimeout(()=> d.classList.toggle('is-lit'), 250 + Math.random() * 300);
-    }
-    window.setTimeout(swap, 550 + Math.random() * 900);
+    dots.forEach((d)=> d.classList.toggle('is-lit', Number(d.dataset.odd) === litOdd));
   }
-  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches) swap();
+  swap();
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches) window.setInterval(swap, 500);
   else dots.forEach((d)=> d.classList.add('is-lit'));
 
   // The tree stands on the same floor as the cat: bottom edge of the frame, just right of the Patreon link.
@@ -322,15 +312,15 @@ styleButtons.forEach(btn=>{
     const stage = welcomeStage.getBoundingClientRect();
     if(mobile){
       const h = heading.getBoundingClientRect();
-      tree.style.width = '113px';
-      tree.style.left = Math.round(Math.min(window.innerWidth, stage.right) - 118) + 'px';
+      tree.style.width = '124px';
+      tree.style.left = Math.round(Math.min(window.innerWidth, stage.right) - 128) + 'px';
       tree.style.top = Math.round(h.top - 8) + 'px';
       tree.style.bottom = 'auto';
       return;
     }
     const scale = stage.width / DESIGN_W || 1;
     // bottom-left corner of the frame, in the empty margin to the left of the text column
-    tree.style.width = Math.round(230 * scale) + 'px';
+    tree.style.width = Math.round(253 * scale) + 'px';
     tree.style.left = (frameBg.getInset() + Math.round(26 * scale)) + 'px';
     tree.style.top = 'auto';
     // trunk stands right on the bottom edge of the frame
