@@ -5,6 +5,7 @@ const PostcardCard = (() => {
   const W = 826;
   const H = 572;
   const PHOTO = { x: 32, y: 32, w: 762, h: 508, ratio: 762 / 508, radius: 12 };
+  const XMAS_OLD_PHOTO = { x: 32, y: 32, w: 762, h: 508, ratio: 762 / 508, radius: 3 };
   const VINTAGE_PHOTO = { x: 35, y: 32, w: 758, h: 506, ratio: 758 / 506, radius: 0 };
 
   const SLOTS = {
@@ -44,6 +45,7 @@ const PostcardCard = (() => {
   }
 
   function photoForStyle(styleId) {
+    if (styleId === 'xmas-old') return XMAS_OLD_PHOTO;
     return styleId === 'vintage' ? VINTAGE_PHOTO : PHOTO;
   }
 

@@ -28,3 +28,8 @@
 .postcard-card--xmas-modern.postcard-card--front .pc-photo{
   background:#0c0c0c;
 }
+
+/* Old: the picture is aged paper, so it sits square inside the cream stamp frame. */
+.postcard-card--xmas-old.postcard-card--front .pc-photo{
+  border-radius:3px;
+}
