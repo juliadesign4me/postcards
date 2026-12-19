@@ -10,7 +10,7 @@
 
   const XMAS_PATTERN_SRC = 'assets/welcome/shared/xmas-bg-pattern.jpg';
   const XMAS_PATTERN_ID = 'xmasBgPattern';
-  const XMAS_PATTERN_TILE = 460;
+  const XMAS_PATTERN_TILE = 520;
 
   function themeKey(raw){
     if(raw === 'retro' || raw === 'retro70') return 'retro';

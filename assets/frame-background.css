@@ -75,7 +75,7 @@ html[data-style="xmas"],
 @media (max-width:900px){
   html[data-style="xmas"],
   html[data-style="xmas"] body{
-    background:#e7dde1 url('./welcome/shared/xmas-bg-pattern.jpg') repeat center top / 300px 300px;
+    background:#e7dde1 url('./welcome/shared/xmas-bg-pattern.jpg') repeat center top / 360px 360px;
   }
   .frame-page[data-style="xmas"]{background:transparent;}
 }
