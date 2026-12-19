@@ -1488,12 +1488,15 @@ body{
       <div class="create-field create-field--color">
         <p class="create-label">Choose color of the text:</p>
         <div class="create-colors" role="radiogroup" aria-label="Text color">
-          <button type="button" class="create-color is-active" data-color="black" data-hex="#0c0c0c" aria-checked="true" role="radio" title="Black"></button>
-          <button type="button" class="create-color" data-color="white" data-hex="#ffffff" role="radio" title="White"></button>
-          <button type="button" class="create-color" data-color="pink" data-hex="#ffe0eb" role="radio" title="Pink"></button>
-          <button type="button" class="create-color" data-color="yellow" data-hex="#fef9dc" role="radio" title="Yellow"></button>
-          <button type="button" class="create-color" data-color="green" data-hex="#dff5e5" role="radio" title="Green"></button>
-          <button type="button" class="create-color create-color--xmas" data-color="red" data-hex="#76181a" role="radio" title="Christmas red"></button>
+          <!-- data-for: which styles show the swatch ("regular" = all regular styles) -->
+          <button type="button" class="create-color create-color--xmas" data-color="red" data-hex="#76181a" data-for="xmas-old xmas-gouache" role="radio" title="Burgundy"></button>
+          <button type="button" class="create-color is-active" data-color="black" data-hex="#0c0c0c" data-for="regular xmas-old xmas-gouache" aria-checked="true" role="radio" title="Black"></button>
+          <button type="button" class="create-color create-color--xmas" data-color="fir" data-hex="#1f4a2c" data-for="xmas-old xmas-gouache" role="radio" title="Fir green"></button>
+          <button type="button" class="create-color" data-color="white" data-hex="#ffffff" data-for="regular xmas-modern" role="radio" title="White"></button>
+          <button type="button" class="create-color" data-color="pink" data-hex="#ffe0eb" data-for="regular xmas-modern" role="radio" title="Pink"></button>
+          <button type="button" class="create-color create-color--xmas" data-color="lime" data-hex="#c3e57c" data-for="xmas-modern" role="radio" title="Lime green"></button>
+          <button type="button" class="create-color" data-color="yellow" data-hex="#fef9dc" data-for="regular" role="radio" title="Yellow"></button>
+          <button type="button" class="create-color" data-color="green" data-hex="#dff5e5" data-for="regular" role="radio" title="Green"></button>
         </div>
       </div>
 
@@ -1811,6 +1814,14 @@ function buildFontPicker(){
 }
 
 /** Shows the style cards, pickers and defaults that belong to the edition of currentStyle. */
+/** Shows only the title colours that belong to the current style (see data-for on each swatch). */
+function syncColorSwatches(){
+  const key = isXmas(currentStyle) ? currentStyle : 'regular';
+  document.querySelectorAll('.create-panel-front .create-color').forEach((b)=>{
+    b.hidden = !(b.dataset.for || 'regular').split(' ').includes(key);
+  });
+}
+
 function applyEdition(prevStyle){
   const xmas = isXmas(currentStyle);
   createPage.dataset.edition = xmas ? 'xmas' : 'regular';
@@ -1843,6 +1854,7 @@ function applyEdition(prevStyle){
       delete cardData.titleFont;
     }
   }
+  syncColorSwatches();
   buildPicturePicker();
   buildFontPicker();
 }
@@ -2372,6 +2384,7 @@ postageFileInput.addEventListener('change', ()=>{
     syncTitleColorPicker(vintageCream);
   }
   if(isXmas(style)) applyEdition(null);
+  else syncColorSwatches();
   if(window.PageTheme) window.PageTheme.applyPageTheme(currentStyle);
 })();
 if(!isXmas(currentStyle)){
