@@ -1820,6 +1820,8 @@ function applyEdition(prevStyle){
     b.setAttribute('aria-checked', active ? 'true' : 'false');
   });
   if(pictureField) pictureField.hidden = !xmas;
+  const homeLink = document.querySelector('.create-topnav a[aria-label="Home"]');
+  if(homeLink) homeLink.href = xmas ? 'index.html?style=' + currentStyle : 'index.html';
   titleInput.placeholder = xmas ? '(e.g. merry christmas)' : '(e.g. postcard from vacation)';
 
   if(xmas){
@@ -2152,11 +2154,28 @@ function buildPickers(){
   buildPostagePicker();
 }
 
+/** Swaps only the title nodes, so typing does not rebuild (and flash) the whole card. */
+function updateTitleInPreview(){
+  if(typeof PostcardCard === 'undefined' || !PostcardCard.createElement) return;
+  const targets = [
+    [previewFront, 'front', '.pc-front-title'],
+    [previewBack, 'back', '.pc-back-title'],
+  ];
+  const swaps = [];
+  for(const [host, side, sel] of targets){
+    const current = host && host.querySelector(sel);
+    const fresh = PostcardCard.createElement(currentStyle, side, previewDataFor(side)).querySelector(sel);
+    if(!current || !fresh){ mountPreview(); return; }
+    swaps.push([current, fresh]);
+  }
+  swaps.forEach(([current, fresh])=> current.replaceWith(fresh));
+}
+
 titleInput.addEventListener('input', ()=>{
   const t = parseTitleLines(titleInput.value);
   cardData.titleLine1 = t.line1;
   cardData.titleLine2 = t.line2;
-  mountPreview();
+  updateTitleInPreview();
 });
 
 fromInput.addEventListener('input', ()=>{
@@ -2387,6 +2406,18 @@ function initPreview(){
 
 safeBuildPickers();
 initPreview();
+/* Load the Christmas title fonts up front: no fallback-font jump when the edition is switched
+   or a title is typed, and the one-line caption is measured with the real font. */
+if(document.fonts && document.fonts.load){
+  Promise.all([
+    '700 68px "Oleo Script Swash Caps"',
+    '400 61px "Over the Rainbow"',
+    '400 108px "Great Vibes"',
+    'normal 400 extra-condensed 66px "Noto Serif Display"',
+  ].map((font)=> document.fonts.load(font, 'Merry Christmas').catch(()=> null)))
+    .then(()=>{ if(isXmas(currentStyle)) mountPreview(); });
+}
+
 if(document.fonts && document.fonts.ready){
   document.fonts.ready.then(initPreview);
 }

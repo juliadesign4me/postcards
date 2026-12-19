@@ -1,0 +1,58 @@
+/* Regular / Christmas edition switch on the home page */
+.welcome-edition{
+  position:absolute;
+  left:50%;
+  top:72px;
+  transform:translateX(-50%);
+  display:inline-flex;
+  gap:2px;
+  padding:4px;
+  border:1px solid rgba(12,12,12,.16);
+  border-radius:999px;
+  background:#fff;
+  z-index:10;
+}
+.welcome-edition-btn{
+  border:0;
+  background:none;
+  border-radius:999px;
+  padding:10px 22px;
+  font-family:'Inter',system-ui,sans-serif;
+  font-weight:500;
+  font-size:15px;
+  line-height:20px;
+  color:#0c0c0c;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background .2s ease,color .2s ease;
+}
+.welcome-edition-btn.is-active{background:#0c0c0c;color:#fff;}
+
+.welcome-page:not([data-edition="xmas"]) .welcome-style--xmas{display:none;}
+.welcome-page[data-edition="xmas"] .welcome-style:not(.welcome-style--xmas){display:none;}
+
+@media (max-width:900px){
+  .welcome-edition{
+    position:relative;
+    left:auto;
+    top:auto;
+    transform:none;
+    order:0;
+    align-self:center;
+    flex-shrink:0;
+    margin:0 auto 14px;
+  }
+  /* make room for the switch: tighter gaps between the blocks */
+  .welcome-page .welcome-preview{margin-top:26px;}
+  .welcome-page .welcome-cta{margin-top:24px;}
+  .welcome-edition-btn{padding:7px 16px;font-size:14px;}
+}
+
+/* short phones (iPhone SE): the switch takes the height saved on a smaller preview */
+@media (max-width:390px) and (max-height:700px){
+  .welcome-stage{padding-top:14px !important;}
+  .welcome-edition{margin-bottom:6px;}
+  .welcome-edition-btn{padding:5px 14px;font-size:13px;}
+  .welcome-preview{width:calc((100vw - 32px) * 0.74) !important;max-width:254px !important;margin-top:14px !important;}
+  .welcome-styles{margin-top:12px !important;}
+}

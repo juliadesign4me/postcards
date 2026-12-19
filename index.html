@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="assets/frame-background.css">
 <link rel="stylesheet" href="assets/welcome.css">
 <link rel="stylesheet" href="assets/mobile-responsive.css">
+<link rel="stylesheet" href="assets/welcome-xmas.css">
 <script src="assets/frame-background.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-JR4TTMNF9M"></script>
 <script>
@@ -32,9 +33,14 @@
   </svg>
 </div>
 
-<div class="welcome-page frame-page" id="welcomePage" data-style="modern">
+<div class="welcome-page frame-page" id="welcomePage" data-style="modern" data-edition="regular">
   <div class="welcome-stage-wrap" id="welcomeStageWrap">
   <div class="welcome-stage" id="welcomeStage">
+
+    <div class="welcome-edition" role="group" aria-label="Edition">
+      <button type="button" class="welcome-edition-btn is-active" data-edition="regular" aria-pressed="true">Regular Edition</button>
+      <button type="button" class="welcome-edition-btn" data-edition="xmas" aria-pressed="false">Christmas Edition</button>
+    </div>
 
     <img class="welcome-logo" src="assets/welcome/shared/logo.png" alt="Postcard Maker">
 
@@ -70,6 +76,9 @@
       <button type="button" class="welcome-style is-active" data-style="modern">modern (20s)</button>
       <button type="button" class="welcome-style" data-style="retro">retro(70s)</button>
       <button type="button" class="welcome-style" data-style="vintage">vintage (30)</button>
+      <button type="button" class="welcome-style welcome-style--xmas" data-style="xmas-old">old</button>
+      <button type="button" class="welcome-style welcome-style--xmas" data-style="xmas-modern">modern</button>
+      <button type="button" class="welcome-style welcome-style--xmas" data-style="xmas-gouache">gouache</button>
     </nav>
 
   </div>
@@ -99,7 +108,31 @@ const STYLES = {
     create: 'postcard-create.html?style=vintage',
     label: 'Vintage postcard preview',
   },
+  'xmas-old': {
+    envelope: 'assets/welcome/modern/envelope.png',
+    front: 'assets/welcome/xmas-old/front.png',
+    back: 'assets/welcome/xmas-old/back.png',
+    create: 'postcard-create.html?edition=xmas&style=xmas-old',
+    label: 'Christmas Old postcard preview',
+  },
+  'xmas-modern': {
+    envelope: 'assets/welcome/modern/envelope.png',
+    front: 'assets/welcome/xmas-modern/front.png',
+    back: 'assets/welcome/xmas-modern/back.png',
+    create: 'postcard-create.html?edition=xmas&style=xmas-modern',
+    label: 'Christmas Modern postcard preview',
+  },
+  'xmas-gouache': {
+    envelope: 'assets/welcome/modern/envelope.png',
+    front: 'assets/welcome/xmas-gouache/front.png',
+    back: 'assets/welcome/xmas-gouache/back.png',
+    create: 'postcard-create.html?edition=xmas&style=xmas-gouache',
+    label: 'Christmas Gouache postcard preview',
+  },
 };
+
+const EDITION_OF = (style) => (String(style).indexOf('xmas-') === 0 ? 'xmas' : 'regular');
+const lastStyleByEdition = { regular: 'modern', xmas: 'xmas-old' };
 
 const welcomePage = document.getElementById('welcomePage');
 const welcomeStageWrap = document.getElementById('welcomeStageWrap');
@@ -240,11 +273,42 @@ styleButtons.forEach(btn=>{
   btn.addEventListener('click', ()=> setStyle(btn.dataset.style));
 });
 
-const initial = new URLSearchParams(location.search).get('style');
-if(initial && STYLES[initial === 'retro70' ? 'retro' : initial]){
-  const key = initial === 'retro70' ? 'retro' : initial;
+/* Regular / Christmas edition */
+const editionButtons = document.querySelectorAll('.welcome-edition-btn');
+
+function syncEdition(style){
+  const edition = EDITION_OF(style);
+  lastStyleByEdition[edition] = style;
+  welcomePage.dataset.edition = edition;
+  editionButtons.forEach(btn=>{
+    const on = btn.dataset.edition === edition;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+}
+
+function setEdition(edition){
+  if(switching || !lastStyleByEdition[edition] || edition === EDITION_OF(currentStyle)) return;
+  const style = lastStyleByEdition[edition];
+  syncEdition(style);
+  setStyle(style);
+}
+
+editionButtons.forEach(btn=>{
+  btn.addEventListener('click', ()=> setEdition(btn.dataset.edition));
+});
+styleButtons.forEach(btn=>{
+  btn.addEventListener('click', ()=> syncEdition(btn.dataset.style));
+});
+
+const params = new URLSearchParams(location.search);
+let initial = params.get('style');
+if(initial === 'retro70') initial = 'retro';
+if(!STYLES[initial]) initial = params.get('edition') === 'xmas' ? lastStyleByEdition.xmas : null;
+if(initial){
   currentStyle = '';
-  setStyle(key);
+  syncEdition(initial);
+  setStyle(initial);
 }
 
 FrameBackground.applyTheme(welcomePage, currentStyle);
