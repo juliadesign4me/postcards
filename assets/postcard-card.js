@@ -168,7 +168,7 @@ const PostcardCard = (() => {
       { id: 'oleo', label: 'Oleo Script', family: '"Oleo Script Swash Caps", cursive', weight: 700, size: 68, lineHeight: 68, backSize: 34 },
     ],
     'xmas-modern': [
-      { id: 'rainbow', label: 'Handwritten', family: '"Over the Rainbow", cursive', weight: 400, size: 68, lineHeight: 77, backSize: 34, lowercase: true, singleLine: true },
+      { id: 'rainbow', label: 'Handwritten', family: '"Over the Rainbow", cursive', weight: 400, size: 61, lineHeight: 69, backSize: 31, lowercase: true, singleLine: true },
     ],
     'xmas-gouache': [
       {
