@@ -72,11 +72,15 @@
 }
 .welcome-cat.is-on{display:block;}
 .welcome-cat img{
+  position:absolute;
+  inset:0;
   display:block;
   width:100%;
   height:100%;
+  opacity:0;
   /* feet sit at 93% of the sprite height: drop the empty strip below them under the floor line */
   transform:translateY(6.8%);
   user-select:none;
   -webkit-user-drag:none;
 }
+.welcome-cat img.is-shown{opacity:1;}

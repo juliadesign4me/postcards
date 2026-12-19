@@ -33,7 +33,7 @@
   </svg>
 </div>
 
-<div class="welcome-cat" id="welcomeCat" aria-hidden="true"><img alt="" draggable="false"></div>
+<div class="welcome-cat" id="welcomeCat" aria-hidden="true"></div>
 
 <div class="welcome-page frame-page" id="welcomePage" data-style="modern" data-edition="regular">
   <div class="welcome-stage-wrap" id="welcomeStageWrap">
@@ -282,9 +282,11 @@ const editionButtons = document.querySelectorAll('.welcome-edition-btn');
    Walks along the bottom of the frame (on phones: along the top of the button), sits, plays, hunts, jumps, naps. */
 const welcomeCat = (function(){
   const el = document.getElementById('welcomeCat');
-  const img = el.querySelector('img');
   const SRC = (name)=> 'assets/welcome/shared/xmas-cat/' + name + '.png';
-  const POSES = ['walk', 'sit', 'hunt', 'jump', 'play', 'sleep'];
+  const WALK = ['walk', 'walk-2', 'walk-3', 'walk-4'];   // stride, passing, opposite stride, passing
+  const POSES = WALK.concat(['sit', 'hunt', 'jump', 'play', 'sleep']);
+  const frames = {};
+  let shown = null;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let running = false, raf = 0, last = 0, preloaded = false;
   let x = 0, dir = -1, state = 'walk', until = 0, targetX = 0, phase = 0, jumpFrom = 0, jumpTo = 0, jumpStart = 0;
@@ -302,10 +304,13 @@ const welcomeCat = (function(){
     }
     return frameBg.getInset() + 14;
   }
+  // every pose is its own stacked <img>; switching just toggles which one is visible (no reload, no flash)
   function setPose(name){
-    if(img.dataset.pose === name) return;
-    img.dataset.pose = name;
-    img.src = SRC(name);
+    if(shown === name || !frames[name]) return;
+    if(shown) frames[shown].classList.remove('is-shown');
+    frames[name].classList.add('is-shown');
+    shown = name;
+    el.dataset.pose = name;
   }
   function pickTarget(){
     const b = bounds();
@@ -323,7 +328,8 @@ const welcomeCat = (function(){
   }
   function startWalk(now){
     state = 'walk';
-    setPose('walk');
+    phase = 0;
+    setPose(WALK[0]);
     pickTarget();
   }
   function rest(now){
@@ -349,9 +355,9 @@ const welcomeCat = (function(){
     if(state === 'walk'){
       const speed = isMobile() ? 34 : 58;
       x += dir * speed * dt;
-      phase += dt * 9;
-      lift = Math.abs(Math.sin(phase)) * (isMobile() ? 2 : 3.5);
-      tilt = Math.sin(phase) * 1.2;
+      // four frames per stride; one stride covers about a quarter of the sprite width
+      phase += (speed * dt) / (width() * 0.26) * WALK.length;
+      setPose(WALK[Math.floor(phase) % WALK.length]);
       if((dir < 0 && x <= targetX) || (dir > 0 && x >= targetX)){ x = targetX; rest(now); }
     } else if(state === 'hunt'){
       tilt = Math.sin(now / 60) * 0.6;            // little wiggle before the pounce
@@ -380,7 +386,14 @@ const welcomeCat = (function(){
   function start(){
     if(running) return;
     if(!preloaded){
-      POSES.forEach((name)=>{ const i = new Image(); i.src = SRC(name); });
+      POSES.forEach((name)=>{
+        const i = document.createElement('img');
+        i.alt = '';
+        i.draggable = false;
+        i.src = SRC(name);
+        el.appendChild(i);
+        frames[name] = i;
+      });
       preloaded = true;
     }
     running = true;
