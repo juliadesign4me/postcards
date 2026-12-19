@@ -23,7 +23,7 @@ const G = 1500;                   // gravity, px/s²
 const STEP = 1 / 120;
 const ITER = 14;
 const SEG = 9;                    // rope segment length, px
-let pts = [], pins = [], items = [], dpr = 1, k = 1, running = false, raf = 0, last = 0, acc = 0;
+let pts = [], hooks = [], items = [], dpr = 1, k = 1, running = false, raf = 0, last = 0, acc = 0;
 let drag = null, hoverPt = null, lastPointer = null;
 
 function isMobile(){ return window.matchMedia('(max-width:900px)').matches; }
@@ -39,22 +39,24 @@ function anchors(){
   const vw = window.innerWidth;
   if(isMobile()){
     return {
-      A: { x: 2, y: heading.top + 4 },
-      B: { x: sw.left + 14, y: sw.top + sw.height * 0.5 },
+      A: { x: 10, y: sw.bottom + 12 },
+      B: { x: sw.left + 10, y: sw.top + sw.height * 0.5 },
       C: { x: vw - 2, y: sw.top + 4 },
       tail: 80,
     };
   }
   const right = vw - ins;
   return {
-    A: { x: ins + 2, y: heading.top - 6 },
-    B: { x: sw.left - 6, y: sw.top + sw.height * 0.5 },
+    // top-left corner, at the first bow of the pattern; the loose end hangs straight down from here
+    A: { x: ins + 68, y: ins + 56 },
+    // a little to the left of the edition switch
+    B: { x: sw.left - 34, y: sw.top + sw.height * 0.5 },
     C: { x: sw.right + (right - sw.right) * 0.6, y: ins + 6 },
-    tail: 170 * k,
+    tail: 230 * k,
   };
 }
 
-function addSpan(from, to, slack, pinEnd){
+function addSpan(from, to, slack, hook){
   const d = Math.hypot(to.x - from.x, to.y - from.y);
   const n = Math.max(2, Math.round(d * slack / SEG));
   for(let i = 1; i <= n; i++){
@@ -62,7 +64,7 @@ function addSpan(from, to, slack, pinEnd){
     // start on a gentle sag so the settle is short
     const x = from.x + (to.x - from.x) * t;
     const y = from.y + (to.y - from.y) * t + Math.sin(Math.PI * t) * d * 0.18;
-    pts.push({ x, y, px: x, py: y, pin: (i === n && pinEnd) ? { x: to.x, y: to.y } : null });
+    pts.push({ x, y, px: x, py: y, pin: (i === n && hook) ? hook : null });
   }
   return n;
 }
@@ -76,16 +78,20 @@ function build(){
     const x = a.A.x + 3, y = a.A.y + i * SEG;
     pts.push({ x, y, px: x, py: y, pin: null });
   }
-  pts.push({ x: a.A.x, y: a.A.y, px: a.A.x, py: a.A.y, pin: { x: a.A.x, y: a.A.y, fixed: true } });
-  addSpan(a.A, a.B, 1.03, true);
-  addSpan(a.B, a.C, 1.008, true);
+  hooks = [
+    { x: a.A.x, y: a.A.y, fixed: true },
+    { x: a.B.x, y: a.B.y },
+    { x: a.C.x, y: a.C.y },
+  ];
+  pts.push({ x: a.A.x, y: a.A.y, px: a.A.x, py: a.A.y, pin: hooks[0] });
+  addSpan(a.A, a.B, 1.012, hooks[1]);
+  addSpan(a.B, a.C, 1.008, hooks[2]);
   // a short end after the last hook
   const cIdx = pts.length - 1;
   for(let i = 1; i <= 5; i++){
     const x = a.C.x + 4, y = a.C.y + i * SEG;
     pts.push({ x, y, px: x, py: y, pin: null });
   }
-  pins = pts.map((p, i)=> p.pin ? i : -1).filter((i)=> i >= 0);
   // an ornament every 4 segments, alternating bulb / decoration
   items = [];
   for(let i = 2, n = 0; i < pts.length - 1; i += 5, n++){
@@ -118,11 +124,14 @@ function step(dt){
   // than the length of cord between them allows, that hook lets go
   if(drag){
     const di = pts.indexOf(drag);
-    for(const i of pins){
-      const p = pts[i]; if(!p.pin || p.pin.fixed) continue;
+    pts.forEach((p, i)=>{
+      if(!p.pin || p.pin.fixed) return;
       const rest = Math.abs(i - di) * SEG;
       if(Math.hypot(drag.x - p.x, drag.y - p.y) > rest * 1.08 + 24) p.pin = null;
-    }
+    });
+    // bring a piece of the garland to an empty hook and it hangs on it again
+    const hook = freeHookNear(drag.x, drag.y, 26);
+    if(hook){ drag.pin = hook; drag = null; document.documentElement.classList.remove('garland-dragging'); }
   }
   // ornaments: little pendulums driven by the cord's motion
   for(const o of items){
@@ -133,6 +142,12 @@ function step(dt){
     o.ang += o.vel * dt;
     o.ang = Math.max(-1.1, Math.min(1.1, o.ang));
   }
+}
+
+function hookTaken(h){ return pts.some((p)=> p.pin === h); }
+function freeHookNear(x, y, r){
+  for(const h of hooks){ if(!hookTaken(h) && Math.hypot(h.x - x, h.y - y) < r) return h; }
+  return null;
 }
 
 function draw(){
@@ -151,9 +166,13 @@ function draw(){
   }
   ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
   ctx.stroke();
-  // little hooks where it is pinned
-  ctx.fillStyle = '#8a7a5c';
-  for(const i of pins){ const p = pts[i]; if(p.pin){ ctx.beginPath(); ctx.arc(p.x, p.y, 2.6 * k + 1, 0, Math.PI * 2); ctx.fill(); } }
+  // the little nails; an empty one stays visible so the garland can be hung back on it
+  for(const h of hooks){
+    ctx.fillStyle = '#8a7a5c';
+    ctx.beginPath(); ctx.arc(h.x, h.y, 2.6 * k + 1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.beginPath(); ctx.arc(h.x - 0.8, h.y - 0.8, 1 * k + 0.4, 0, Math.PI * 2); ctx.fill();
+  }
   if(!atlas.complete) return;
   const sc = 0.22 * k / ATLAS_SCALE;  // ornaments drawn at about 30% of the original strip
   for(const o of items){
@@ -220,7 +239,10 @@ function onMove(e){
   if(drag) return;
   // brushing past the garland pushes it
   if(prev){
-    const vx = lastPointer.x - prev.x, vy = lastPointer.y - prev.y;
+    // ignore jumps (a tap somewhere else, the cursor entering the window) and cap the push
+    let vx = lastPointer.x - prev.x, vy = lastPointer.y - prev.y;
+    const sp = Math.hypot(vx, vy);
+    if(sp > 80) { vx = vy = 0; } else if(sp > 18){ vx *= 18 / sp; vy *= 18 / sp; }
     for(const p of pts){
       if(p.pin) continue;
       const d = Math.hypot(p.x - e.clientX, p.y - e.clientY);
@@ -231,6 +253,10 @@ function onMove(e){
   document.documentElement.classList.toggle('garland-hover', Boolean(near));
 }
 function onUp(){
+  if(drag){
+    const hook = freeHookNear(drag.x, drag.y, 36);
+    if(hook) drag.pin = hook;
+  }
   drag = null;
   document.documentElement.classList.remove('garland-dragging');
 }
@@ -266,4 +292,3 @@ function sync(){ (page.dataset.edition === 'xmas') ? start() : stop(); }
 new MutationObserver(sync).observe(page, { attributes: true, attributeFilter: ['data-edition'] });
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> requestAnimationFrame(sync));
 else requestAnimationFrame(sync);
-
